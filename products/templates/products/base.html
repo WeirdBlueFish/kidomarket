@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>فروشگاه لباس کودک</title>
+    <title>کیدو مارکت | فروشگاه لباس کودک</title>
     
-    <!-- إضافة خط Vazirmatn الاحترافي -->
+    <!-- فونت وزیرمتن -->
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     
-    <!-- مكتبة Tailwind CSS عبر CDN -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -24,111 +24,184 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     {% block css %}{% endblock %}
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+<body class="bg-gray-50 text-gray-800 font-sans antialiased overflow-x-hidden">
 
     <!-- نوار ناوبری اصلی سایت -->
-    <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
+    <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
+            <div class="flex justify-between items-center h-16 md:h-20">
                 
                 <!-- بخش راست: دکمه منوی موبایل، لوگو و لینک‌های دسکتاپ -->
-                <div class="flex items-center gap-4 md:gap-8">
+                <div class="flex items-center gap-3 md:gap-8">
                     
                     <!-- دکمه همبرگری موبایل -->
-                    <button id="mobile-menu-btn" class="md:hidden text-slate-600 hover:text-emerald-500 text-2xl focus:outline-none transition">
-                        <i class="fa-solid fa-bars"></i>
+                    <button type="button" id="mobile-menu-btn" aria-label="باز کردن منو"
+                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 hover:text-emerald-600 text-xl focus:outline-none transition">
+                        <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
                     </button>
 
-                    <a href="{% url 'product_list' %}" class="text-xl md:text-2xl font-bold text-emerald-500 flex items-center gap-2">
+                    <a href="{% url 'product_list' %}" class="text-lg sm:text-xl md:text-2xl font-bold text-emerald-500 flex items-center gap-2 whitespace-nowrap">
                         <span class="text-2xl md:text-3xl">🧸</span> کیدو مارکت
                     </a>
                     
-                    <!-- لینک‌های دسکتاپ (در موبایل مخفی هستند) -->
+                    <!-- لینک‌های دسکتاپ -->
                     <div class="hidden md:flex items-center gap-6">
                         <a href="{% url 'product_list' %}" class="text-slate-600 hover:text-emerald-500 font-bold transition">فروشگاه</a>
-                        <!-- اگر برای فیلتر کردن از پارامتر در url استفاده می‌کنید می‌توانید لینک‌ها را تغییر دهید -->
                         <a href="{% url 'product_list' %}?gender=girl" class="text-slate-600 hover:text-pink-500 font-bold transition">دخترانه</a>
                         <a href="{% url 'product_list' %}?gender=boy" class="text-slate-600 hover:text-orange-500 font-bold transition">پسرانه</a>
+                        <a href="{% url 'product_list' %}?gender=unisex" class="text-slate-600 hover:text-blue-500 font-bold transition">اسپرت</a>
                     </div>
                 </div>
                 
                 <!-- بخش چپ: سبد خرید و حساب کاربری -->
-                <div class="flex items-center gap-3 sm:gap-6">
+                <div class="flex items-center gap-2.5 sm:gap-5">
                     <a href="{% url 'cart_detail' %}" class="relative p-2 text-slate-600 hover:text-emerald-500 transition group">
                         <i class="fa-solid fa-cart-shopping text-xl sm:text-2xl group-hover:scale-110 transition-transform"></i>
                         {% if cart|length > 0 %}
-                            <span class="absolute top-0 right-0 -mt-1 -mr-2 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-red-500 border-2 border-white text-white text-[10px] sm:text-xs font-bold shadow-sm">
+                            <span class="absolute top-0 right-0 -mt-1 -mr-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 border-2 border-white text-white text-[10px] font-bold shadow-sm">
                                 {{ cart|length }}
                             </span>
                         {% endif %}
                     </a>
                     
-                    <div class="w-px h-8 bg-gray-200 hidden sm:block"></div>
+                    <div class="w-px h-7 bg-gray-200 hidden sm:block"></div>
                     
                     {% if user.is_authenticated %}
-                        <div class="flex items-center gap-1 sm:gap-2">
-                            <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-gray-200 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl transition">
-                                <i class="fa-regular fa-user text-base sm:text-lg text-blue-500"></i>
+                        <div class="flex items-center gap-1.5 sm:gap-2">
+                            <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-gray-200 px-3 sm:px-4 py-2 rounded-xl transition">
+                                <i class="fa-regular fa-user text-base text-blue-500"></i>
                                 <span class="hidden sm:inline">{{ user.first_name|default:user.username }}</span>
                             </a>
-                            <a href="{% url 'accounts:logout' %}" class="flex items-center justify-center text-xs sm:text-sm text-red-500 bg-red-50 hover:bg-red-500 hover:text-white px-3 py-2 sm:py-2.5 rounded-xl transition" title="خروج از حساب">
-                                <i class="fa-solid fa-arrow-right-from-bracket text-base sm:text-lg"></i>
+                            <a href="{% url 'accounts:logout' %}" class="hidden sm:flex items-center justify-center text-sm text-red-500 bg-red-50 hover:bg-red-500 hover:text-white px-3 py-2 rounded-xl transition" title="خروج از حساب">
+                                <i class="fa-solid fa-right-from-bracket text-base"></i>
                             </a>
                         </div>
                     {% else %}
-                        <a href="{% url 'accounts:login' %}" class="text-xs sm:text-sm font-bold text-white bg-blue-500 hover:bg-blue-600 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl transition shadow-sm">
+                        <a href="{% url 'accounts:login' %}" class="text-xs sm:text-sm font-bold text-white bg-blue-500 hover:bg-blue-600 px-3.5 sm:px-5 py-2 rounded-xl transition shadow-sm whitespace-nowrap">
                             ورود <span class="hidden sm:inline">/ ثبت‌نام</span>
                         </a>
                     {% endif %}
-                    
                 </div>
-            </div>
-        </div>
-
-        <!-- منوی کشویی موبایل (به صورت پیش‌فرض مخفی است) -->
-        <div id="mobile-menu" class="hidden md:hidden bg-slate-50 border-t border-gray-100">
-            <div class="flex flex-col px-4 pt-2 pb-4 space-y-2">
-                <a href="{% url 'product_list' %}" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-slate-700 hover:text-emerald-500 hover:bg-white border border-transparent hover:border-emerald-100 transition">🛍️ فروشگاه</a>
-                <a href="{% url 'product_list' %}?gender=girl" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-slate-700 hover:text-pink-500 hover:bg-white border border-transparent hover:border-pink-100 transition">👧 دخترانه</a>
-                <a href="{% url 'product_list' %}?gender=boy" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-slate-700 hover:text-orange-500 hover:bg-white border border-transparent hover:border-orange-100 transition">👦 پسرانه</a>
             </div>
         </div>
     </nav>
 
-    <!-- اسکریپت باز و بسته کردن منوی موبایل -->
-    <script>
-        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
-            const menu = document.getElementById('mobile-menu');
-            const icon = this.querySelector('i');
-            
-            menu.classList.toggle('hidden');
-            
-            // تغییر آیکون همبرگری به ضربدر هنگام باز شدن
-            if (menu.classList.contains('hidden')) {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
-            }
-        });
-    </script>
+    <!-- پس‌زمینه تیره برای منوی کشویی موبایل -->
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden md:hidden transition-opacity"></div>
 
-    <!-- محتوى الصفحات الديناميكي -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    <!-- منوی کشویی موبایل (از سمت راست) -->
+    <aside id="mobile-drawer"
+           class="fixed top-0 right-0 h-full w-72 max-w-[82vw] bg-white shadow-2xl z-50 md:hidden transform translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between">
+        
+        <div class="p-4 overflow-y-auto">
+            <!-- هدر منوی کشویی -->
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-100">
+                <div class="flex items-center gap-2 font-bold text-emerald-600 text-lg">
+                    <span>🧸</span> کیدو مارکت
+                </div>
+                <button type="button" id="mobile-menu-close" aria-label="بستن منو"
+                        class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- وضعیت حساب کاربری در بالای منو -->
+            {% if user.is_authenticated %}
+                <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-3.5 mb-4">
+                    <div class="text-xs text-slate-500 mb-1">خوش آمدید</div>
+                    <div class="font-bold text-slate-800 text-sm mb-3">{{ user.first_name|default:user.username }}</div>
+                    <div class="flex items-center gap-2">
+                        <a href="{% url 'accounts:profile' %}" class="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-3 rounded-xl transition">
+                            پروفایل و فرزندان
+                        </a>
+                        <a href="{% url 'accounts:logout' %}" class="bg-white hover:bg-red-50 text-red-500 border border-red-200 text-xs font-bold py-2 px-3 rounded-xl transition" title="خروج">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="bg-slate-50 border border-gray-200 rounded-2xl p-3.5 mb-4 flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-600">حساب کاربری ندارید؟</span>
+                    <a href="{% url 'accounts:login' %}" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap">
+                        ورود / ثبت‌نام
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- لینک‌های اصلی و دسته‌بندی‌ها -->
+            <div class="flex flex-col gap-1.5">
+                <a href="{% url 'product_list' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 transition">
+                    <span>🛍️</span>
+                    <span>همه محصولات</span>
+                </a>
+                <a href="{% url 'product_list' %}?gender=girl" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition">
+                    <span>👧</span>
+                    <span>لباس دخترانه</span>
+                </a>
+                <a href="{% url 'product_list' %}?gender=boy" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition">
+                    <span>👦</span>
+                    <span>لباس پسرانه</span>
+                </a>
+                <a href="{% url 'product_list' %}?gender=unisex" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                    <span>🧸</span>
+                    <span>لباس اسپرت (مشترک)</span>
+                </a>
+                <a href="{% url 'cart_detail' %}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition mt-1 border-t border-gray-100 pt-3">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-cart-shopping text-emerald-500"></i>
+                        <span>سبد خرید</span>
+                    </span>
+                    {% if cart|length > 0 %}
+                        <span class="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ cart|length }}</span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+
+        <!-- فوتر منوی کشویی -->
+        <div class="p-4 border-t border-gray-100 text-center text-[11px] text-slate-400">
+            پشتیبانی آنلاین در پایین صفحه در دسترس است
+        </div>
+    </aside>
+
+    <!-- محتوای صفحات -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full">
         {% block content %}
         {% endblock %}
     </main>
 
-    <!-- كود جافا سكريبت لتشغيل القائمة على الهواتف -->
+    <!-- اسکریپت یکپارچه و بدون تداخل منوی موبایل -->
     <script>
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
+        document.addEventListener('DOMContentLoaded', function () {
+            const openBtn = document.getElementById('mobile-menu-btn');
+            const closeBtn = document.getElementById('mobile-menu-close');
+            const drawer = document.getElementById('mobile-drawer');
+            const backdrop = document.getElementById('mobile-menu-backdrop');
+
+            if (!openBtn || !drawer || !backdrop) return;
+
+            function openDrawer() {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeDrawer() {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            openBtn.addEventListener('click', openDrawer);
+            if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+            backdrop.addEventListener('click', closeDrawer);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeDrawer();
+            });
         });
     </script>
+
     {% include "support/chat_widget.html" %}
 </body>
 </html>
