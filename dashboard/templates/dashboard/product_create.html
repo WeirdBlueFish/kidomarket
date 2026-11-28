@@ -1,134 +1,218 @@
 {% extends "dashboard/dashboard_base.html" %}
 
+{% block title %}افزودن محصول جدید{% endblock %}
+
 {% block dashboard_content %}
-<div class="mb-8">
-    <h2 class="text-2xl font-bold text-slate-800">افزودن محصول جدید</h2>
+<div class="mb-6 sm:mb-8 flex flex-wrap items-center justify-between gap-3">
+    <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">افزودن محصول جدید</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">ثبت مشخصات محصول، دسته‌بندی، سایزها و انتشار خودکار در کانال تلگرام</p>
+    </div>
+    <a href="{% url 'dashboard_product_list' %}"
+       class="text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 bg-white border border-gray-200 px-4 py-2 rounded-xl transition">
+        ← بازگشت به لیست محصولات
+    </a>
 </div>
 
-<div class="bg-white p-6 md:p-8 rounded-3xl border border-gray-100 shadow-sm max-w-4xl">
+<div class="bg-white p-5 sm:p-6 md:p-8 rounded-3xl border border-gray-100 shadow-sm max-w-4xl">
     <form method="post" enctype="multipart/form-data" class="flex flex-col gap-6">
         {% csrf_token %}
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">نام محصول:</label>
-                <input type="text" name="name" required class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-blue-500 outline-none bg-slate-50 transition">
+                <label class="block text-sm font-bold text-slate-700 mb-2">نام محصول: <span class="text-red-500">*</span></label>
+                <input type="text" name="name" required
+                       placeholder="مثلاً: تیشرت نخی طرح دایناسور یا کوله‌پشتی دبستان"
+                       class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:bg-white outline-none bg-slate-50 transition text-sm">
             </div>
+
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">قیمت (تومان):</label>
-                <input type="number" name="price" required class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-blue-500 outline-none bg-slate-50 transition">
+                <label class="block text-sm font-bold text-slate-700 mb-2">قیمت پایه (تومان): <span class="text-red-500">*</span></label>
+                <input type="number" name="price" min="0" required
+                       placeholder="مثلاً: 450000"
+                       class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:bg-white outline-none bg-slate-50 transition text-sm">
             </div>
+
+            <!-- فیلد انتخاب دسته‌بندی (پشتیبانی از دسته اصلی و زیرشاخه‌ها) -->
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">حداقل سن (سال):</label>
-                <input type="number" name="min_age" class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-blue-500 outline-none bg-slate-50 transition">
+                <label class="block text-sm font-bold text-slate-700 mb-2">دسته‌بندی محصول:</label>
+                <select name="category"
+                        class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:bg-white outline-none bg-slate-50 transition font-sans text-sm">
+                    <option value="">--- انتخاب دسته‌بندی ---</option>
+                    {% for cat in categories %}
+                        {% if cat.subcategories.all %}
+                            <optgroup label="{{ cat.name }}">
+                                <option value="{{ cat.id }}">{{ cat.name }} (عمومی)</option>
+                                {% for sub in cat.subcategories.all %}
+                                    <option value="{{ sub.id }}">{{ cat.name }} ← {{ sub.name }}</option>
+                                {% endfor %}
+                            </optgroup>
+                        {% else %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
             </div>
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">حداکثر سن (سال):</label>
-                <input type="number" name="max_age" class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-blue-500 outline-none bg-slate-50 transition">
-            </div>
+
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">جنسیت:</label>
-                <select name="gender" class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-blue-500 outline-none bg-slate-50 transition font-sans">
+                <select name="gender"
+                        class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:bg-white outline-none bg-slate-50 transition font-sans text-sm">
                     <option value="girl">دخترانه</option>
                     <option value="boy">پسرانه</option>
                     <option value="unisex">اسپرت (مشترک)</option>
                 </select>
             </div>
-            
-            <!-- اینپوت آپلود چندتایی عکس -->
+
             <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">حداقل سن (سال):</label>
+                <input type="number" name="min_age" min="0" max="18"
+                       placeholder="مثلاً: 1"
+                       class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:bg-white outline-none bg-slate-50 transition text-sm">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">حداکثر سن (سال):</label>
+                <input type="number" name="max_age" min="0" max="18"
+                       placeholder="مثلاً: 16"
+                       class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:bg-white outline-none bg-slate-50 transition text-sm">
+            </div>
+
+            <!-- اینپوت آپلود چندتایی عکس -->
+            <div class="md:col-span-2">
                 <label class="block text-sm font-bold text-slate-700 mb-2">گالری تصاویر (انتخاب چند عکس):</label>
-                <input type="file" name="images" multiple accept="image/*" class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-blue-500 outline-none bg-slate-50 transition cursor-pointer">
+                <input type="file" name="images" multiple accept="image/*"
+                       class="w-full p-3 rounded-xl border border-gray-300 focus:border-emerald-500 focus:bg-white outline-none bg-slate-50 transition cursor-pointer text-xs sm:text-sm file:ml-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
             </div>
         </div>
 
         <div>
             <label class="block text-sm font-bold text-slate-700 mb-2">توضیحات کامل:</label>
-            <textarea name="description" rows="4" class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-blue-500 outline-none bg-slate-50 transition resize-y"></textarea>
+            <textarea name="description" rows="4"
+                      placeholder="جنس پارچه یا متریال، نحوه شستشو، کاربرد و جزئیات محصول..."
+                      class="w-full p-3.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:bg-white outline-none bg-slate-50 transition resize-y text-sm"></textarea>
         </div>
+
         <!-- بخش داینامیک سایزها -->
-        <div class="border-t border-gray-100 pt-6 mt-2">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold text-slate-800">📏 سایزها و موجودی انبار</h3>
-                <button type="button" id="add-size-btn" class="bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2">
-                    <i class="fa-solid fa-plus"></i> افزودن سایز جدید
+        <div class="border-t border-gray-100 pt-6 mt-1">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-800">📏 سایزها و موجودی انبار</h3>
+                <button type="button" id="add-size-btn"
+                        class="bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>افزودن سایز جدید</span>
                 </button>
             </div>
-            
-            <!-- کانتینر ردیف‌های سایز -->
+
             <div id="sizes-container" class="flex flex-col gap-4">
                 <!-- ردیف پیش‌فرض (اولین سایز) -->
-                <div class="size-row bg-slate-50 p-4 rounded-xl border border-gray-200 grid grid-cols-1 md:grid-cols-6 gap-4 items-start relative">
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">نام سایز:</label>
-                        <input type="text" name="size_name[]" required class="w-full p-2.5 rounded-lg border border-gray-300 focus:border-blue-500 outline-none font-sans text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">قیمت اختصاصی:</label>
-                        <input type="number" name="size_price[]" class="w-full p-2.5 rounded-lg border border-gray-300 focus:border-blue-500 outline-none font-sans text-sm" placeholder="قیمت پایه">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">موجودی:</label>
-                        <input type="number" name="size_stock[]" required class="w-full p-2.5 rounded-lg border border-gray-300 focus:border-blue-500 outline-none font-sans text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">حداقل قد (cm):</label>
-                        <input type="number" name="size_min_height[]" class="w-full p-2.5 rounded-lg border border-gray-300 focus:border-blue-500 outline-none font-sans text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">حداکثر قد (cm):</label>
-                        <input type="number" name="size_max_height[]" class="w-full p-2.5 rounded-lg border border-gray-300 focus:border-blue-500 outline-none font-sans text-sm">
-                    </div>
-                    
-                    <!-- بخش جدید ویژگی‌ها (در یک ردیف کامل قرار می‌گیرد) -->
-                    <div class="md:col-span-6 mt-1">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">ویژگی‌های این سایز (هر ویژگی در یک خط با زدن دکمه Enter):</label>
-                        <textarea name="size_feature[]" rows="2" class="w-full p-2.5 rounded-lg border border-gray-300 focus:border-blue-500 outline-none font-sans text-sm resize-y" placeholder="مثال:&#10;دور سینه: ۳۰ سانت&#10;قد آستین: ۴۰ سانت"></textarea>
+                <div class="size-row bg-slate-50 p-4 rounded-2xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 items-start relative">
+                    <div class="sm:col-span-2 md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">نام سایز: <span class="text-red-500">*</span></label>
+                        <input type="text" name="size_name[]" required placeholder="مثلاً: 40 یا L"
+                               class="w-full p-2.5 rounded-xl border border-gray-300 focus:border-emerald-500 bg-white outline-none font-sans text-sm">
                     </div>
 
-                    <!-- دکمه حذف ردیف -->
-                    <button type="button" class="remove-size-btn absolute top-3 left-3 text-red-500 hover:text-red-700 hidden">
-                        <i class="fa-solid fa-trash"></i>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">قیمت اختصاصی:</label>
+                        <input type="number" name="size_price[]" min="0" placeholder="پیش‌فرض پایه"
+                               class="w-full p-2.5 rounded-xl border border-gray-300 focus:border-emerald-500 bg-white outline-none font-sans text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">موجودی: <span class="text-red-500">*</span></label>
+                        <input type="number" name="size_stock[]" min="0" required placeholder="تعداد"
+                               class="w-full p-2.5 rounded-xl border border-gray-300 focus:border-emerald-500 bg-white outline-none font-sans text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">حداقل قد (cm):</label>
+                        <input type="number" name="size_min_height[]" min="0" placeholder="مثلاً: 95"
+                               class="w-full p-2.5 rounded-xl border border-gray-300 focus:border-emerald-500 bg-white outline-none font-sans text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">حداکثر قد (cm):</label>
+                        <input type="number" name="size_max_height[]" min="0" placeholder="مثلاً: 105"
+                               class="w-full p-2.5 rounded-xl border border-gray-300 focus:border-emerald-500 bg-white outline-none font-sans text-sm">
+                    </div>
+
+                    <div class="sm:col-span-2 md:col-span-6">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ویژگی‌های این سایز (هر ویژگی در یک خط با Enter):</label>
+                        <textarea name="size_feature[]" rows="2"
+                                  placeholder="مثال:&#10;قد لباس: ۴۵ سانتی‌متر&#10;پهنای سینه: ۳۴ سانتی‌متر"
+                                  class="w-full p-2.5 rounded-xl border border-gray-300 focus:border-emerald-500 bg-white outline-none font-sans text-sm resize-y"></textarea>
+                    </div>
+
+                    <button type="button" aria-label="حذف سایز"
+                            class="remove-size-btn absolute top-3 left-3 w-7 h-7 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition hidden cursor-pointer">
+                        <i class="fa-solid fa-trash text-xs"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- اسکریپت تکثیر ردیف سایزها -->
-        <script>
-            document.getElementById('add-size-btn').addEventListener('click', function() {
-                const container = document.getElementById('sizes-container');
-                const rows = container.getElementsByClassName('size-row');
-                const newRow = rows[0].cloneNode(true);
-                
-                // پاک کردن مقادیر اینپوت‌های کپی شده
-                const inputs = newRow.querySelectorAll('input');
-                inputs.forEach(input => input.value = '');
-                
-                // نمایش دکمه حذف برای ردیف‌های جدید
-                const removeBtn = newRow.querySelector('.remove-size-btn');
-                removeBtn.classList.remove('hidden');
-                removeBtn.addEventListener('click', function() {
-                    newRow.remove();
-                });
-                
-                container.appendChild(newRow);
-            });
-        </script>
         <!-- گزینه انتشار خودکار در کانال تلگرام -->
-        <div class="bg-sky-50 border border-sky-200 p-4 rounded-xl flex items-center gap-3">
+        <div class="bg-sky-50 border border-sky-200 p-4 rounded-2xl flex items-center gap-3">
             <input type="checkbox" name="post_to_telegram" id="post_to_telegram" checked
-                   class="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer">
-            <label for="post_to_telegram" class="text-sm font-bold text-slate-700 cursor-pointer select-none">
+                   class="w-5 h-5 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500 cursor-pointer shrink-0">
+            <label for="post_to_telegram" class="text-xs sm:text-sm font-bold text-slate-700 cursor-pointer select-none leading-relaxed">
                 <i class="fa-brands fa-telegram text-sky-500 ml-1 text-base"></i>
                 انتشار خودکار این محصول در کانال تلگرام پس از ثبت
             </label>
         </div>
-        <div class="mt-4 flex justify-end">
-            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-8 rounded-xl transition flex items-center gap-2">
-                <i class="fa-solid fa-plus"></i> ثبت محصول
+
+        <div class="pt-2 flex flex-col sm:flex-row justify-end gap-3">
+            <a href="{% url 'dashboard_product_list' %}"
+               class="text-center py-3 px-6 rounded-xl border border-gray-200 text-slate-600 hover:bg-slate-50 font-bold text-sm transition">
+                انصراف
+            </a>
+            <button type="submit"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-8 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer text-sm">
+                <i class="fa-solid fa-check"></i>
+                <span>ثبت محصول و ارسال</span>
             </button>
         </div>
     </form>
 </div>
 {% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const addBtn = document.getElementById('add-size-btn');
+        const container = document.getElementById('sizes-container');
+
+        if (!addBtn || !container) return;
+
+        addBtn.addEventListener('click', function () {
+            const firstRow = container.querySelector('.size-row');
+            if (!firstRow) return;
+
+            const newRow = firstRow.cloneNode(true);
+            newRow.querySelectorAll('input, textarea').forEach(function (field) {
+                field.value = '';
+            });
+
+            const removeBtn = newRow.querySelector('.remove-size-btn');
+            if (removeBtn) {
+                removeBtn.classList.remove('hidden');
+                removeBtn.addEventListener('click', function () {
+                    newRow.remove();
+                });
+            }
+
+            container.appendChild(newRow);
+        });
+    });
+</script>
+{% endblock %}
+```[cite: 4, 5]
+
+### یک یادآوری کوتاه برای ویوی `product_create` و ارسال به تلگرام:
+* چون در این فرم `name="category"` ارسال می‌شود، در ویوی `product_create` مقدار `category_id = request.POST.get('category')` را بگیری و اگر مقدار داشت به `Products(..., category_id=category_id)` بدهی (و در صورت ارسال به کانال تلگرام، نام دسته‌بندی را هم در متن پیام بگنجانی تا مشتریان کانال بفهمند محصول مربوط به چه دسته‌ای است).
+* همچنین اگر از Context Processor دسته‌بندی‌ها استفاده کرده باشی، `categories` در این صفحه هم خودکار در دسترس است.
+
+صفحه بعدی داشبورد را می‌فرستی تا با هم بررسی و بهینه کنیم؟
+
+<FollowUp label="صفحه بعدی داشبورد را می‌فرستی تا بررسی کنیم؟" query="بله، صفحه بعدی داشبورد را می‌فرستم تا با هم بررسی و بهینه کنیم."/>
