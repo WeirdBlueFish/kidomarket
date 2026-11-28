@@ -28,28 +28,54 @@ class Products(models.Model):
         return f"{self.name} ({self.get_gender_display()})"
 
 
+from django.db import models
+from django.utils.text import slugify
+
+
 class Category(models.Model):
-    name = models.CharField(max_length=100, verbose_name='نام دسته بندی')
-    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subcategories', verbose_name='زیرشاخه')
+    name = models.CharField(max_length=100, verbose_name='نام دسته‌بندی')
+    slug = models.SlugField(max_length=120, unique=True, blank=True, null=True, allow_unicode=True, verbose_name='اسلاگ')
+    icon = models.CharField(max_length=30, blank=True, default='', verbose_name='آیکون یا ایموجی')
+    parent = models.ForeignKey(
+        'self',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='subcategories',
+        verbose_name='دسته والد'
+    )
+    order = models.PositiveIntegerField(default=0, verbose_name='ترتیب نمایش')
+    is_active = models.BooleanField(default=True, verbose_name='فعال')
 
     class Meta:
-        verbose_name = 'دسته بندی'
-        verbose_name_plural = 'دسته بندی ها'
+        verbose_name = 'دسته‌بندی'
+        verbose_name_plural = 'دسته‌بندی‌ها'
+        ordering = ['order', 'name']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.name, allow_unicode=True)
+            slug = base_slug
+            counter = 1
+            while Category.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        full_path = [self.name]
-        k = self.parent
-        while k is not None:
-            full_path.append(k.name)
-            k = k.parent
-        return '->'.join(full_path[::1])
+        path = []
+        current = self
+        while current is not None:
+            path.append(current.name)
+            current = current.parent
+        return ' ← '.join(reversed(path))
 
     def get_all_descendants(self):
         descendant_ids = [self.id]
-
-        for child in self.subcategories.all():
+        for child in self.subcategories.filter(is_active=True):
             descendant_ids.extend(child.get_all_descendants())
-        return descendant_ids
+        return list(dict.fromkeys(descendant_ids))  
 
 class ProductSize(models.Model):
     product = models.ForeignKey(Products, on_delete=models.CASCADE, related_name='sizes', verbose_name='لباس')

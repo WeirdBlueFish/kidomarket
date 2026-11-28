@@ -12,7 +12,7 @@ from core.telegram_utils import notify_stock_request
 
 def product_list(request):
     products = Products.objects.filter(is_active=True).order_by('-id')
-    categories = Category.objects.filter(parent=None)
+    categories = Category.objects.filter(parent=None).prefetch_related('subcategories')
 
     user_children = request.user.children.all() if request.user.is_authenticated else None
     selected_child = None

@@ -12,10 +12,10 @@
         <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div class="max-w-xl">
                 <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm text-white text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full mb-3">
-                    <span>✨</span> کالکشن جدید پوشاک ۱ تا ۱۶ سال
+                    <span>✨</span> کالکشن جدید پوشاک و اکسسوری ۱ تا ۱۶ سال
                 </span>
                 <h1 class="text-xl sm:text-3xl md:text-4xl font-extrabold leading-snug mb-2.5">
-                    انتخاب لباس کودک، دقیق به اندازه قد و لبخند او!
+                    انتخاب لباس، جوراب، کیف و کلاه؛ دقیق به اندازه قد و لبخند او!
                 </h1>
                 <p class="text-xs sm:text-sm text-emerald-50 leading-relaxed mb-5">
                     دیگر نگران کوچک یا بزرگ بودن سایز نباشید؛ با ثبت قد، سن و فرم اندام فرزندتان، دقیق‌ترین سایز هر لباس را به شما پیشنهاد می‌دهیم.
@@ -56,7 +56,7 @@
         </div>
     </section>
 
-    <!-- ۲. کارت‌های دسترسی سریع به دسته‌بندی‌ها -->
+    <!-- ۲. کارت‌های دسترسی سریع به جنسیت و پیشنهاد سایز -->
     <section class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
         <a href="{% url 'product_list' %}?gender=girl#products-section"
            class="group bg-gradient-to-l from-pink-50 to-rose-50/70 hover:from-pink-100/80 hover:to-rose-100/70 border border-pink-100 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between transition">
@@ -96,7 +96,64 @@
     </section>
     {% endif %}
 
-    <!-- ۳. نوار فیلتر هوشمند تک‌کلیکی بر اساس فرزندان کاربر -->
+    <!-- ۳. نوار دسته‌بندی‌های اصلی و زیرشاخه‌ها (مناسب لباس، جوراب، کیف، کلاه و...) -->
+    {% if categories %}
+    <section class="bg-white border border-gray-100 rounded-2xl p-3.5 sm:p-4 mb-6 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-layer-group text-emerald-600"></i>
+                <span>دسته‌بندی محصولات</span>
+            </span>
+            {% if current_category %}
+                <a href="{% url 'product_list' %}#products-section" class="text-[11px] sm:text-xs font-bold text-red-500 hover:text-red-600 transition">
+                    ✕ نمایش همه دسته‌ها
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- دسته‌های اصلی (اسکرول افقی نرم در موبایل) -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1.5" style="scrollbar-width: thin;">
+            <a href="{% url 'product_list' %}#products-section"
+               class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border
+               {% if not current_category %}
+                   bg-emerald-600 text-white border-emerald-600 shadow-sm
+               {% else %}
+                   bg-slate-50 text-slate-700 border-gray-200 hover:border-emerald-400 hover:text-emerald-600
+               {% endif %}">
+                همه دسته‌ها
+            </a>
+
+            {% for cat in categories %}
+                <a href="?category={{ cat.id }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}#products-section"
+                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition border
+                   {% if current_category == cat.id|stringformat:'s' %}
+                       bg-emerald-600 text-white border-emerald-600 shadow-sm
+                   {% else %}
+                       bg-slate-50 text-slate-700 border-gray-200 hover:border-emerald-400 hover:text-emerald-600
+                   {% endif %}">
+                    {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- نمایش زیرشاخه‌های دسته انتخاب‌شده یا همه زیرشاخه‌ها در یک ردیف جمع‌وجور -->
+        {% for cat in categories %}
+            {% if current_category == cat.id|stringformat:'s' and cat.subcategories.all %}
+                <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center gap-2 overflow-x-auto pb-1">
+                    <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">زیرشاخه‌های {{ cat.name }}:</span>
+                    {% for sub in cat.subcategories.all %}
+                        <a href="?category={{ sub.id }}#products-section"
+                           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-emerald-50/80 text-emerald-700 hover:bg-emerald-600 hover:text-white transition">
+                            {{ sub.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <!-- ۴. نوار فیلتر هوشمند تک‌کلیکی بر اساس فرزندان کاربر -->
     {% if user.is_authenticated and user_children %}
         <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-3.5 sm:p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -124,7 +181,7 @@
         </div>
     {% endif %}
 
-    <!-- ۴. هدر بخش محصولات و تب‌های فیلتر جنسیت -->
+    <!-- ۵. هدر بخش محصولات و تب‌های فیلتر جنسیت -->
     <div id="products-section" class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 mb-5 sm:mb-6 scroll-mt-24">
         <div>
             <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800 flex items-center gap-2">
@@ -132,6 +189,8 @@
                     <span>نتایج جستجو برای «{{ current_search }}»</span>
                 {% elif selected_child %}
                     <span>پیشنهادهای مناسب {{ selected_child.name }}</span>
+                {% elif current_category %}
+                    <span>محصولات دسته‌بندی انتخاب‌شده</span>
                 {% elif request.GET.gender == 'girl' %}
                     <span>پوشاک دخترانه</span>
                 {% elif request.GET.gender == 'boy' %}
@@ -155,22 +214,22 @@
                class="flex-1 md:flex-initial text-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap {% if not request.GET.gender %}bg-white shadow-sm text-slate-800{% else %}text-slate-500 hover:text-slate-800{% endif %}">
                 همه
             </a>
-            <a href="?gender=girl#products-section"
+            <a href="?gender=girl{% if current_category %}&category={{ current_category }}{% endif %}#products-section"
                class="flex-1 md:flex-initial text-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap {% if request.GET.gender == 'girl' %}bg-pink-500 text-white shadow-sm{% else %}text-slate-500 hover:text-pink-500{% endif %}">
                 دخترانه
             </a>
-            <a href="?gender=boy#products-section"
+            <a href="?gender=boy{% if current_category %}&category={{ current_category }}{% endif %}#products-section"
                class="flex-1 md:flex-initial text-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap {% if request.GET.gender == 'boy' %}bg-orange-500 text-white shadow-sm{% else %}text-slate-500 hover:text-orange-500{% endif %}">
                 پسرانه
             </a>
-            <a href="?gender=unisex#products-section"
+            <a href="?gender=unisex{% if current_category %}&category={{ current_category }}{% endif %}#products-section"
                class="flex-1 md:flex-initial text-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap {% if request.GET.gender == 'unisex' %}bg-sky-500 text-white shadow-sm{% else %}text-slate-500 hover:text-sky-500{% endif %}">
                 اسپرت
             </a>
         </div>
     </div>
     
-    <!-- ۵. گرید کارت‌های محصول (۲ ستون در موبایل، ۴ ستون در دسکتاپ) -->
+    <!-- ۶. گرید کارت‌های محصول (۲ ستون در موبایل، ۴ ستون در دسکتاپ) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8 sm:mb-10">
         {% for product in products %}
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col group">
@@ -236,7 +295,7 @@
         {% endfor %}
     </div>
 
-    <!-- ۶. صفحه‌بندی (Pagination) -->
+    <!-- ۷. صفحه‌بندی (Pagination) -->
     {% if products.has_other_pages %}
     <div class="flex items-center justify-center gap-2 mb-10 sm:mb-12">
         {% if products.has_previous %}
@@ -268,7 +327,7 @@
     </div>
     {% endif %}
 
-    <!-- ۷. بنر اطلاع‌رسانی تخفیف تولد و پروفایل کودک در پایین صفحه -->
+    <!-- ۸. بنر اطلاع‌رسانی تخفیف تولد و پروفایل کودک در پایین صفحه -->
     <section class="rounded-3xl bg-gradient-to-l from-amber-50 via-orange-50/70 to-pink-50 border border-amber-200/70 p-5 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-3.5 sm:gap-4 text-center sm:text-right flex-col sm:flex-row">
             <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl sm:text-3xl shrink-0">
