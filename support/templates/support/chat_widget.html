@@ -36,9 +36,9 @@
         {% if not user.is_authenticated %}
             <div id="kido-guest-info" class="px-3 pt-2.5 pb-1 bg-white border-t border-gray-100 grid grid-cols-2 gap-2">
                 <input type="text" id="kido-guest-name" placeholder="نام شما (اختیاری)"
-                       class="text-xs p-2 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-400 outline-none">
+                       class="text-[16px] p-2 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-400 outline-none">
                 <input type="tel" id="kido-guest-phone" placeholder="موبایل (اختیاری)" dir="ltr"
-                       class="text-xs p-2 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-400 outline-none text-right">
+                       class="text-[16px] p-2 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-400 outline-none text-right">
             </div>
         {% endif %}
 
@@ -46,10 +46,10 @@
         <form id="kido-chat-form" class="p-3 bg-white border-t border-gray-100 flex items-center gap-2">
             {% csrf_token %}
             <input type="text" id="kido-chat-input" placeholder="پیام خود را بنویسید..." autocomplete="off"
-                   class="flex-1 text-sm p-2.5 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-500 focus:bg-white outline-none transition">
+                   class="flex-1 text-[16px] p-2.5 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-500 focus:bg-white outline-none transition">
             <button type="submit" id="kido-chat-submit"
                     class="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-xl flex items-center justify-center transition shrink-0 shadow-sm">
-                <i class="fa-solid fa-paper-plane text-sm"></i>
+                <i class="fa-solid fa-paper-plane text-[16px]"></i>
             </button>
         </form>
     </div>
