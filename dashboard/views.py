@@ -60,15 +60,16 @@ def dashboard_product_list(request):
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Products
-        fields = ['name', 'description', 'price', 'gender', 'min_age', 'max_age', 'image']
+        fields = ['name', 'description', 'category', 'price', 'gender', 'min_age', 'max_age', 'image']
         labels = {
             'name': 'نام محصول',
             'description': 'توضیحات کامل',
+            'category': 'دسته بندی',
             'price': 'قیمت پایه (تومان)',
             'gender': 'شعبه / جنسیت',
             'min_age': 'حداقل سن (سال)',
             'max_age': 'حداکثر سن (سال)',
-            'image': 'تصویر محصول'
+            'image': 'تصویر محصول',
         }
 
 @staff_member_required
@@ -81,6 +82,8 @@ def dashboard_product_add(request):
             return redirect('dashboard_product_list')
     else:
         form = ProductForm()
+
+        
         
     return render(request, 'dashboard/product_form.html', {'form': form})
 
