@@ -64,7 +64,7 @@
                             <span class="text-base sm:text-lg md:text-xl font-extrabold text-slate-800 tracking-tight leading-none">
                                 کیدو <span class="text-emerald-500">مارکت</span>
                             </span>
-                            <span class="hidden sm:block text-[10px] text-slate-400 font-medium mt-1">پوشاک کودک و نوجوان</span>
+                            <span class="hidden sm:block text-[10px] text-slate-400 font-medium mt-1">پوشاک و اکسسوری کودک</span>
                         </div>
                     </a>
                     
@@ -98,7 +98,7 @@
 
                     <!-- باکس جستجوی سریع در دسکتاپ -->
                     <form action="{% url 'product_list' %}" method="get" class="hidden lg:flex items-center relative w-56 xl:w-64">
-                        <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجوی لباس..."
+                        <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجوی لباس، کیف، کلاه..."
                                class="w-full text-xs bg-slate-100/80 border border-transparent focus:border-emerald-400 focus:bg-white rounded-xl py-2.5 pr-3.5 pl-9 outline-none transition">
                         <button type="submit" aria-label="جستجو" class="absolute left-3 text-slate-400 hover:text-emerald-600 transition">
                             <i class="fa-solid fa-magnifying-glass text-xs"></i>
@@ -151,7 +151,7 @@
             <!-- نوار جستجوی کشویی برای موبایل و تبلت -->
             <div id="mobile-search-bar" class="hidden lg:hidden pb-3 pt-1 border-t border-gray-100">
                 <form action="{% url 'product_list' %}" method="get" class="flex items-center gap-2">
-                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="نام لباس، مدل یا رنج سنی را جستجو کنید..."
+                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="نام محصول، مدل یا رنج سنی را جستجو کنید..."
                            class="flex-1 text-[16px] bg-slate-100 border border-gray-200 focus:border-emerald-500 focus:bg-white rounded-xl px-3.5 py-2 outline-none transition">
                     <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition shrink-0">
                         جستجو
@@ -213,23 +213,63 @@
                 </div>
             {% endif %}
 
-            <!-- دسته‌بندی‌های فروشگاه -->
+            <!-- دسته‌بندی‌های فروشگاه (شامل دسته‌های اصلی و زیرشاخه‌های بازشونده) -->
             <div class="text-[11px] font-bold text-slate-400 px-2 mb-2">دسته‌بندی محصولات</div>
             <div class="flex flex-col gap-1.5 mb-4">
-                <a href="{% url 'product_list' %}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 transition">
-                    <span class="flex items-center gap-2.5"><span>🛍️</span> همه محصولات</span>
+                <a href="{% url 'product_list' %}#products-section"
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 transition">
+                    <span class="flex items-center gap-2"><span>🛍️</span> همه محصولات</span>
                     <i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>
                 </a>
-                <a href="{% url 'product_list' %}?gender=girl" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition">
-                    <span class="flex items-center gap-2.5"><span>👧</span> لباس دخترانه</span>
+
+                {% for cat in categories %}
+                    {% if cat.subcategories.all %}
+                        <div class="mobile-cat-group rounded-xl bg-slate-50/90 border border-gray-100 overflow-hidden">
+                            <div class="flex items-center justify-between">
+                                <a href="{% url 'product_list' %}?category={{ cat.id }}#products-section"
+                                   class="flex-1 px-3.5 py-2.5 text-sm font-bold text-slate-800 hover:text-emerald-600 transition">
+                                    {{ cat.name }}
+                                </a>
+                                <button type="button"
+                                        onclick="toggleMobileSubcat(this)"
+                                        aria-label="باز و بسته کردن زیرشاخه‌های {{ cat.name }}"
+                                        class="px-3.5 py-2.5 text-slate-500 hover:text-emerald-600 transition cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                                </button>
+                            </div>
+                            <div class="mobile-subcat-list hidden px-3 pb-2.5 pt-1 border-t border-gray-100 space-y-1 bg-white/80">
+                                {% for sub in cat.subcategories.all %}
+                                    <a href="{% url 'product_list' %}?category={{ sub.id }}#products-section"
+                                       class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">
+                                        <span>{{ sub.name }}</span>
+                                        <span class="text-slate-300 text-[10px]">←</span>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'product_list' %}?category={{ cat.id }}#products-section"
+                           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 transition">
+                            <span>{{ cat.name }}</span>
+                            <i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- فیلتر جنسیت -->
+            <div class="text-[11px] font-bold text-slate-400 px-2 mb-2 pt-3 border-t border-gray-100">فیلتر جنسیت</div>
+            <div class="flex flex-col gap-1.5 mb-4">
+                <a href="{% url 'product_list' %}?gender=girl#products-section" class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition">
+                    <span class="flex items-center gap-2"><span>👧</span> دخترانه</span>
                     <i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>
                 </a>
-                <a href="{% url 'product_list' %}?gender=boy" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition">
-                    <span class="flex items-center gap-2.5"><span>👦</span> لباس پسرانه</span>
+                <a href="{% url 'product_list' %}?gender=boy#products-section" class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition">
+                    <span class="flex items-center gap-2"><span>👦</span> پسرانه</span>
                     <i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>
                 </a>
-                <a href="{% url 'product_list' %}?gender=unisex" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-600 transition">
-                    <span class="flex items-center gap-2.5"><span>✨</span> لباس اسپرت</span>
+                <a href="{% url 'product_list' %}?gender=unisex#products-section" class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-600 transition">
+                    <span class="flex items-center gap-2"><span>✨</span> اسپرت</span>
                     <i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>
                 </a>
             </div>
@@ -279,7 +319,7 @@
                         <span class="text-lg font-extrabold text-slate-800">کیدو <span class="text-emerald-500">مارکت</span></span>
                     </a>
                     <p class="text-xs text-slate-500 leading-relaxed mb-4">
-                        فروشگاه تخصصی پوشاک کودک و نوجوان (۱ تا ۱۶ سال) با سیستم هوشمند پیشنهاد سایز بر اساس قد، سن و جثه فرزند شما.
+                        فروشگاه تخصصی پوشاک و اکسسوری کودک و نوجوان (۱ تا ۱۶ سال) با سیستم هوشمند پیشنهاد سایز بر اساس قد، سن و جثه فرزند شما.
                     </p>
                 </div>
 
@@ -337,8 +377,21 @@
         </div>
     </footer>
 
-    <!-- اسکریپت منوی کشویی و نوار جستجوی موبایل -->
+    <!-- اسکریپت منوی کشویی، زیرشاخه‌ها و نوار جستجوی موبایل -->
     <script>
+        function toggleMobileSubcat(btn) {
+            const group = btn.closest('.mobile-cat-group');
+            if (!group) return;
+            const list = group.querySelector('.mobile-subcat-list');
+            const icon = btn.querySelector('i');
+            if (!list) return;
+
+            list.classList.toggle('hidden');
+            if (icon) {
+                icon.classList.toggle('rotate-180');
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             const openBtn = document.getElementById('mobile-menu-btn');
             const closeBtn = document.getElementById('mobile-menu-close');
@@ -384,3 +437,4 @@
     {% include "support/chat_widget.html" %}
 </body>
 </html>
+
