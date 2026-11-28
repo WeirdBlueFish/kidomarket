@@ -1,47 +1,46 @@
 {% extends "products/base.html" %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+<div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-12">
     
     <!-- مسیر راهنما (Breadcrumb) و دکمه بازگشت -->
-    <nav class="flex justify-between items-center text-sm text-gray-500 mb-8 font-bold">
-        <div class="flex items-center">
-            <a href="/" class="hover:text-blue-600 transition">خانه</a>
-            <span class="mx-2">/</span>
-            <a href="{% url 'product_list' %}" class="hover:text-blue-600 transition">فروشگاه</a>
-            <span class="mx-2">/</span>
-            <span class="text-slate-800">{{ product.name }}</span>
+    <nav class="flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm text-gray-500 mb-5 sm:mb-8 font-bold">
+        <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+            <a href="/" class="hover:text-emerald-600 transition">خانه</a>
+            <span>/</span>
+            <a href="{% url 'product_list' %}" class="hover:text-emerald-600 transition">فروشگاه</a>
+            <span>/</span>
+            <span class="text-slate-800 truncate max-w-[160px] sm:max-w-xs">{{ product.name }}</span>
         </div>
-        <a href="{% url 'product_list' %}" class="text-gray-500 hover:text-slate-800 font-bold transition flex items-center gap-2">
-            بازگشت به فروشگاه ⮌
+        <a href="{% url 'product_list' %}" class="text-gray-500 hover:text-slate-800 font-bold transition flex items-center gap-1.5 text-xs sm:text-sm whitespace-nowrap">
+            <span>بازگشت به فروشگاه</span>
+            <span>⮌</span>
         </a>
     </nav>
 
     <!-- کانتینر اصلی اطلاعات محصول -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start mb-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-start mb-10 sm:mb-16">
         
         <!-- ستون سمت راست: تصویر محصول و گالری -->
-        <!-- تغییر مهم: md:sticky و md:top-28 اضافه شد تا فقط در دسکتاپ استیکی باشد -->
-        <div class="bg-white p-4 rounded-3xl border border-gray-100 shadow-sm md:sticky md:top-28">
+        <div class="bg-white p-3 sm:p-4 rounded-3xl border border-gray-100 shadow-sm md:sticky md:top-24">
             <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-slate-50 relative">
-                <!-- بخش نمایش عکس محصول -->
                 {% if product.images.first %}
                     <img id="main-product-image" src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover object-center hover:scale-105 transition duration-500">
                 {% elif product.image %}
                     <img id="main-product-image" src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover object-center hover:scale-105 transition duration-500">
                 {% else %}
                     <div class="w-full h-full flex flex-col items-center justify-center text-slate-300">
-                        <i class="fa-solid fa-image text-7xl mb-4"></i>
-                        <span class="font-bold">تصویری موجود نیست 📷</span>
+                        <i class="fa-solid fa-image text-6xl sm:text-7xl mb-3"></i>
+                        <span class="font-bold text-sm">تصویری موجود نیست 📷</span>
                     </div>
                 {% endif %}
                 
                 <!-- نشانگر شناور روی عکس -->
-                <div class="absolute top-4 right-4 flex flex-col gap-2">
-                    <span class="bg-white/90 backdrop-blur text-slate-700 px-3 py-1.5 rounded-xl text-sm font-bold shadow-sm">
+                <div class="absolute top-3 right-3 sm:top-4 sm:right-4 flex flex-col gap-1.5 sm:gap-2">
+                    <span class="bg-white/95 backdrop-blur text-slate-700 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm">
                         {{ product.min_age }} تا {{ product.max_age }} سال
                     </span>
-                    <span class="px-3 py-1.5 rounded-xl text-sm font-bold shadow-sm text-center {% if product.gender == 'boy' %}bg-orange-100 text-orange-600 border border-orange-200{% elif product.gender == 'girl' %}bg-pink-100 text-pink-600 border border-pink-200{% else %}bg-purple-100 text-purple-600 border border-purple-200{% endif %}">
+                    <span class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm text-center {% if product.gender == 'boy' %}bg-orange-100 text-orange-600 border border-orange-200{% elif product.gender == 'girl' %}bg-pink-100 text-pink-600 border border-pink-200{% else %}bg-purple-100 text-purple-600 border border-purple-200{% endif %}">
                         {% if product.gender == 'boy' %}پسرونه 👦🏻{% elif product.gender == 'girl' %}دخترونه 👧🏻{% else %}اسپرت 👕{% endif %}
                     </span>
                 </div>
@@ -49,10 +48,11 @@
 
             <!-- گالری تصاویر (عکس‌های بندانگشتی) -->
             {% if product.images.all|length > 1 %}
-            <div class="flex gap-3 mt-4 overflow-x-auto pb-2" style="scrollbar-width: thin;">
+            <div class="flex gap-2.5 mt-3 sm:mt-4 overflow-x-auto pb-1.5" style="scrollbar-width: thin;">
                 {% for img in product.images.all %}
-                <button type="button" onclick="changeMainImage('{{ img.image.url }}')" class="w-20 h-24 shrink-0 rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 focus:border-blue-500 transition-all outline-none bg-slate-50 cursor-pointer">
-                    <img src="{{ img.image.url }}" alt="گالری" class="w-full h-full object-cover">
+                <button type="button" onclick="changeMainImage('{{ img.image.url }}', this)"
+                        class="thumb-btn w-16 h-20 sm:w-20 sm:h-24 shrink-0 rounded-xl overflow-hidden border-2 {% if forloop.first %}border-emerald-500{% else %}border-transparent hover:border-emerald-400{% endif %} transition-all outline-none bg-slate-50 cursor-pointer">
+                    <img src="{{ img.image.url }}" alt="گالری {{ product.name }}" class="w-full h-full object-cover">
                 </button>
                 {% endfor %}
             </div>
@@ -62,57 +62,77 @@
         <!-- ستون سمت چپ: اطلاعات و فرم خرید -->
         <div class="flex flex-col">
             
-            <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-4 leading-tight">{{ product.name }}</h1>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-800 mb-3 leading-snug">{{ product.name }}</h1>
             
             <!-- امتیاز و نظرات -->
-            <div class="mb-5 text-yellow-500 text-lg font-bold flex items-center gap-2">
+            <div class="mb-4 sm:mb-5 text-amber-500 text-sm sm:text-base font-bold flex items-center gap-2">
                 {% if comments_count > 0 %}
                     <span>⭐ {{ avg_rating }}</span>
-                    <span class="text-gray-500 text-sm font-normal">
+                    <span class="text-gray-500 text-xs sm:text-sm font-normal">
                         (از {{ comments_count }} رای ثبت شده)
                     </span>
                 {% else %}
-                    <span class="text-slate-400 text-sm font-normal">
+                    <span class="text-slate-400 text-xs sm:text-sm font-normal">
                         ⭐ هنوز امتیازی ثبت نشده
                     </span>
                 {% endif %}
             </div>
             
             {% if product.description %}
-            <div class="bg-slate-50 p-5 rounded-xl border-r-4 border-blue-500 text-gray-700 leading-relaxed mb-6 text-sm text-justify">
-                <h4 class="m-0 mb-3 text-blue-700 font-bold"><i class="fa-solid fa-circle-info"></i> توضیحات:</h4>
+            <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border-r-4 border-emerald-500 text-gray-700 leading-relaxed mb-5 sm:mb-6 text-xs sm:text-sm">
+                <h4 class="m-0 mb-2 text-emerald-700 font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>توضیحات محصول</span>
+                </h4>
                 {{ product.description|linebreaks }}
             </div>
             {% endif %}
             
             <!-- سیستم پیشنهاد هوشمند سایز -->
             {% if user.is_authenticated and children %}
-            <div class="bg-blue-50 border border-blue-200 p-5 rounded-xl mb-6">
-                <h4 class="mt-0 mb-3 text-blue-700 font-bold text-lg flex items-center gap-2">
-                    <i class="fa-solid fa-robot"></i> پیشنهاد هوشمند سایز کی‌دو مارکت
+            <div class="bg-blue-50/80 border border-blue-200/80 p-4 sm:p-5 rounded-2xl mb-5 sm:mb-6">
+                <h4 class="mt-0 mb-2 text-blue-700 font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>پیشنهاد هوشمند سایز کی‌دو مارکت</span>
                 </h4>
-                <p class="text-sm text-gray-600 mb-3 font-bold">برای کدام فرزند خرید می‌کنید؟</p>
+                <p class="text-xs sm:text-sm text-gray-600 mb-2.5 font-bold">برای کدام فرزند خرید می‌کنید؟</p>
                 
-                <select id="child-selector" class="w-full p-3 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-0 font-sans mb-2 outline-none">
+                <select id="child-selector" class="w-full p-3 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-0 font-sans text-[16px] sm:text-sm outline-none bg-white">
                     <option value="">یک فرزند را انتخاب کنید...</option>
                     {% for child in children %}
                         <option value="{{ child.height|default:0 }}">{{ child.name }} (قد: {{ child.height|default:"نامشخص" }} سانتی‌متر)</option>
                     {% endfor %}
                 </select>
                 
-                <div id="size-result" class="text-base font-bold text-emerald-600 mt-2 transition-all"></div>
+                <div id="size-result" class="text-xs sm:text-sm font-bold text-emerald-600 mt-2.5 transition-all"></div>
             </div>
             {% endif %}
 
             <!-- فرم هوشمند سبد خرید -->
-            <form action="{% url 'cart_add' product.id %}" method="post" class="mt-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <form action="{% url 'cart_add' product.id %}" method="post" class="bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
                 {% csrf_token %}
+
+                <!-- انتخاب سریع سایز با دکمه‌های لمسی (هماهنگ با select زیر) -->
+                {% if product.sizes.all %}
+                <div class="mb-4">
+                    <span class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">انتخاب سریع سایز:</span>
+                    <div id="size-pills" class="flex flex-wrap gap-2">
+                        {% for size in product.sizes.all %}
+                            <button type="button" data-size-id="{{ size.id }}" onclick="selectSizeByPill('{{ size.id }}')"
+                                    class="size-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-gray-200 bg-slate-50 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 transition cursor-pointer">
+                                {{ size.name }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
                 
-                <div class="flex flex-col sm:flex-row gap-4 mb-4">
-                    <!-- انتخاب سایز -->
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4">
+                    <!-- انتخاب سایز (دراپ‌دان اصلی) -->
                     <div class="flex-1">
-                        <label class="block font-bold text-slate-700 mb-2" for="size-select">📏 انتخاب سایز:</label>
-                        <select name="size_id" id="size-select" onchange="updateProductUI()" required class="w-full p-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition cursor-pointer font-sans bg-slate-50">
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5" for="size-select">📏 سایز انتخابی:</label>
+                        <select name="size_id" id="size-select" onchange="updateProductUI()" required
+                                class="w-full p-3 rounded-xl border-2 border-gray-200 focus:border-emerald-500 focus:outline-none transition cursor-pointer font-sans text-[16px] sm:text-sm bg-slate-50">
                             <option value="">-- یک سایز انتخاب کنید --</option>
                             {% for size in product.sizes.all %}
                                 <option value="{{ size.id }}" 
@@ -127,55 +147,56 @@
 
                     <!-- انتخاب تعداد -->
                     <div class="w-full sm:w-28">
-                        <label for="quantity" class="block font-bold text-slate-700 mb-2">تعداد:</label>
+                        <label for="quantity" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">تعداد:</label>
                         <input type="number" id="quantity" name="quantity" value="1" min="1" max="10" 
-                            class="w-full p-3.5 rounded-xl border-2 border-gray-200 focus:border-blue-500 outline-none text-center font-bold text-slate-800 transition bg-slate-50">
+                            class="w-full p-3 rounded-xl border-2 border-gray-200 focus:border-emerald-500 outline-none text-center font-bold text-slate-800 transition bg-slate-50 text-[16px] sm:text-sm">
                     </div>
                 </div>
 
                 <!-- باکس اطلاعات داینامیک -->
-                <div id="dynamic-info" class="hidden bg-slate-50 p-5 rounded-xl border border-gray-200 mb-2">
-                    <h2 id="display-price" class="text-emerald-600 text-3xl font-bold mb-2"></h2>
-                    <p id="display-stock" class="text-base mb-4"></p>
+                <div id="dynamic-info" class="hidden bg-slate-50 p-4 rounded-xl border border-gray-200 mb-3">
+                    <h2 id="display-price" class="text-emerald-600 text-2xl sm:text-3xl font-extrabold mb-1.5"></h2>
+                    <p id="display-stock" class="text-xs sm:text-sm mb-3"></p>
                     
-                    <h4 class="text-slate-700 font-bold mb-3 text-sm">ویژگی‌های این سایز:</h4>
-                    <div id="display-features" class="flex flex-wrap gap-2"></div>
+                    <h4 class="text-slate-700 font-bold mb-2 text-xs">ویژگی‌های این سایز:</h4>
+                    <div id="display-features" class="flex flex-wrap gap-1.5"></div>
                 </div>
 
-                <button type="submit" id="buy-btn" disabled class="w-full mt-4 py-4 rounded-xl font-bold text-lg text-white bg-slate-400 transition flex items-center justify-center gap-2 cursor-not-allowed">
+                <button type="submit" id="buy-btn" disabled
+                        class="w-full mt-2 py-3.5 sm:py-4 rounded-xl font-extrabold text-sm sm:text-lg text-white bg-slate-400 transition flex items-center justify-center gap-2 cursor-not-allowed">
                     ابتدا سایز را انتخاب کنید
                 </button>
             </form>
 
             <!-- باکس خبرم کن (فقط برای سایزهای ناموجود نمایش داده می‌شود) -->
-            <div id="notify-stock-box" class="hidden mt-4 bg-orange-50 p-5 rounded-2xl border border-orange-200">
-                <p class="text-sm font-bold text-orange-700 mb-3">
+            <div id="notify-stock-box" class="hidden mt-4 bg-orange-50 p-4 sm:p-5 rounded-2xl border border-orange-200">
+                <p class="text-xs sm:text-sm font-bold text-orange-700 mb-3 leading-relaxed">
                     <i class="fa-solid fa-bell ml-1"></i> این سایز تمام شده! شماره تماس بگذارید تا به محض شارژ مجدد خبرتان کنیم:
                 </p>
                 <form action="{% url 'notify_stock' %}" method="post" class="flex flex-col sm:flex-row gap-2">
                     {% csrf_token %}
                     <input type="hidden" name="size_id" id="notify-size-id" value="">
                     <input type="tel" name="phone" required placeholder="مثلاً 09123456789" dir="ltr"
-                        class="flex-1 p-3 rounded-xl border border-orange-200 bg-white focus:border-orange-500 outline-none text-left text-sm">
-                    <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-5 py-3 rounded-xl transition text-sm whitespace-nowrap">
+                        class="flex-1 p-3 rounded-xl border border-orange-200 bg-white focus:border-orange-500 outline-none text-left text-[16px] sm:text-sm">
+                    <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-5 py-3 rounded-xl transition text-xs sm:text-sm whitespace-nowrap">
                         خبرم کن
                     </button>
                 </form>
             </div>
 
             <!-- مزایای خرید (اعتمادسازی) -->
-            <div class="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-gray-100">
-                <div class="text-center bg-emerald-50 py-3 rounded-xl">
-                    <i class="fa-solid fa-truck-fast text-2xl text-emerald-500 mb-2"></i>
-                    <span class="block text-xs font-bold text-emerald-700">ارسال سریع</span>
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mt-6 pt-5 border-t border-gray-100">
+                <div class="text-center bg-emerald-50/80 py-3 px-2 rounded-xl">
+                    <i class="fa-solid fa-truck-fast text-lg sm:text-2xl text-emerald-500 mb-1.5"></i>
+                    <span class="block text-[11px] sm:text-xs font-bold text-emerald-700">ارسال سریع</span>
                 </div>
-                <div class="text-center bg-blue-50 py-3 rounded-xl">
-                    <i class="fa-solid fa-shield-halved text-2xl text-blue-500 mb-2"></i>
-                    <span class="block text-xs font-bold text-blue-700">ضمانت کیفیت</span>
+                <div class="text-center bg-blue-50/80 py-3 px-2 rounded-xl">
+                    <i class="fa-solid fa-shield-halved text-lg sm:text-2xl text-blue-500 mb-1.5"></i>
+                    <span class="block text-[11px] sm:text-xs font-bold text-blue-700">ضمانت کیفیت</span>
                 </div>
-                <div class="text-center bg-orange-50 py-3 rounded-xl">
-                    <i class="fa-solid fa-headset text-2xl text-orange-500 mb-2"></i>
-                    <span class="block text-xs font-bold text-orange-700">پشتیبانی آنلاین</span>
+                <div class="text-center bg-orange-50/80 py-3 px-2 rounded-xl">
+                    <i class="fa-solid fa-headset text-lg sm:text-2xl text-orange-500 mb-1.5"></i>
+                    <span class="block text-[11px] sm:text-xs font-bold text-orange-700">پشتیبانی آنلاین</span>
                 </div>
             </div>
 
@@ -183,21 +204,22 @@
     </div>
 
     <!-- بخش نظرات کاربران -->
-    <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 mb-12">
-        <h3 class="text-2xl font-bold text-slate-800 border-b border-gray-100 pb-4 mb-6 flex items-center gap-3">
-            <i class="fa-regular fa-comments text-blue-500"></i> نظرات کاربران
+    <div class="bg-white p-4 sm:p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 mb-10 sm:mb-12">
+        <h3 class="text-lg sm:text-2xl font-bold text-slate-800 border-b border-gray-100 pb-3.5 mb-5 sm:mb-6 flex items-center gap-2.5">
+            <i class="fa-regular fa-comments text-blue-500"></i>
+            <span>نظرات کاربران</span>
         </h3>
         
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-10">
             <!-- لیست نظرات -->
-            <div class="lg:col-span-2 flex flex-col gap-5">
+            <div class="lg:col-span-2 flex flex-col gap-4">
                 {% for comment in comments %}
-                    <div class="bg-slate-50 p-5 rounded-2xl border-r-4 border-blue-500">
-                        <div class="flex justify-between items-center mb-2">
-                            <strong class="text-blue-700 text-lg">{{ comment.name }}</strong>
-                            <span class="text-gray-400 text-sm">{{ comment.created|date:"Y/m/d" }}</span>
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border-r-4 border-blue-500">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <strong class="text-blue-700 text-sm sm:text-base">{{ comment.name }}</strong>
+                            <span class="text-gray-400 text-xs">{{ comment.created|date:"Y/m/d" }}</span>
                         </div>
-                        <div class="mb-3 text-lg">
+                        <div class="mb-2 text-sm sm:text-base">
                             {% if comment.rating == 5 %}⭐⭐⭐⭐⭐
                             {% elif comment.rating == 4 %}⭐⭐⭐⭐
                             {% elif comment.rating == 3 %}⭐⭐⭐
@@ -205,38 +227,38 @@
                             {% elif comment.rating == 1 %}⭐
                             {% endif %}
                         </div>
-                        <p class="text-slate-600 leading-relaxed text-sm">{{ comment.body|linebreaks }}</p>
+                        <p class="text-slate-600 leading-relaxed text-xs sm:text-sm">{{ comment.body|linebreaks }}</p>
                     </div>
                 {% empty %}
-                    <div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-gray-300">
-                        <i class="fa-regular fa-comment-dots text-4xl text-gray-300 mb-3"></i>
-                        <p class="text-gray-500 font-bold">هنوز نظری برای این لباس ثبت نشده است. اولین نفر باشید!</p>
+                    <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-gray-300">
+                        <i class="fa-regular fa-comment-dots text-4xl text-gray-300 mb-2"></i>
+                        <p class="text-gray-500 font-bold text-xs sm:text-sm">هنوز نظری برای این لباس ثبت نشده است. اولین نفر باشید!</p>
                     </div>
                 {% endfor %}
 
                 <!-- صفحه‌بندی نظرات -->
                 {% if comments.has_other_pages %}
-                <div class="flex justify-center items-center gap-2 mt-4">
+                <div class="flex justify-center items-center gap-2 mt-3">
                     {% if comments.has_previous %}
-                        <a href="?page={{ comments.previous_page_number }}" class="px-4 py-2 bg-white border border-gray-200 text-slate-700 rounded-lg hover:bg-slate-50 font-bold transition">قبلی</a>
+                        <a href="?page={{ comments.previous_page_number }}" class="px-3.5 py-2 bg-white border border-gray-200 text-slate-700 rounded-lg hover:bg-slate-50 text-xs sm:text-sm font-bold transition">قبلی</a>
                     {% endif %}
-                    <span class="px-4 py-2 bg-blue-500 text-white rounded-lg font-bold">{{ comments.number }}</span>
+                    <span class="px-3.5 py-2 bg-blue-500 text-white rounded-lg text-xs sm:text-sm font-bold">{{ comments.number }}</span>
                     {% if comments.has_next %}
-                        <a href="?page={{ comments.next_page_number }}" class="px-4 py-2 bg-white border border-gray-200 text-slate-700 rounded-lg hover:bg-slate-50 font-bold transition">بعدی</a>
+                        <a href="?page={{ comments.next_page_number }}" class="px-3.5 py-2 bg-white border border-gray-200 text-slate-700 rounded-lg hover:bg-slate-50 text-xs sm:text-sm font-bold transition">بعدی</a>
                     {% endif %}
                 </div>
                 {% endif %}
             </div>
 
             <!-- فرم ثبت نظر -->
-            <div class="bg-slate-50 p-6 rounded-2xl border border-gray-100 h-fit md:sticky md:top-28">
-                <h4 class="text-lg font-bold text-slate-800 mb-4">ثبت نظر جدید</h4>
+            <div class="bg-slate-50 p-4 sm:p-6 rounded-2xl border border-gray-100 h-fit md:sticky md:top-24">
+                <h4 class="text-base sm:text-lg font-bold text-slate-800 mb-3.5">ثبت نظر جدید</h4>
                 {% if request.user.is_authenticated %}
-                    <form method="post" class="flex flex-col gap-4">
+                    <form method="post" class="flex flex-col gap-3.5">
                         {% csrf_token %}
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-2">امتیاز شما:</label>
-                            <select name="rating" required class="p-3 rounded-xl border border-gray-300 w-full font-sans focus:border-blue-500 focus:outline-none bg-white">
+                            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">امتیاز شما:</label>
+                            <select name="rating" required class="p-3 rounded-xl border border-gray-300 w-full font-sans focus:border-blue-500 focus:outline-none bg-white text-[16px] sm:text-sm">
                                 <option value="5">⭐⭐⭐⭐⭐ (عالی)</option>
                                 <option value="4">⭐⭐⭐⭐ (خوب)</option>
                                 <option value="3">⭐⭐⭐ (متوسط)</option>
@@ -245,31 +267,31 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-2">متن نظر:</label>
-                            <textarea name="body" rows="4" placeholder="نظر خود را درباره کیفیت و سایز بنویسید..." required class="p-3 rounded-xl border border-gray-300 w-full resize-y focus:border-blue-500 focus:outline-none bg-white"></textarea>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">متن نظر:</label>
+                            <textarea name="body" rows="4" placeholder="نظر خود را درباره کیفیت و سایز بنویسید..." required class="p-3 rounded-xl border border-gray-300 w-full resize-y focus:border-blue-500 focus:outline-none bg-white text-[16px] sm:text-sm"></textarea>
                         </div>
-                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold transition shadow-sm">ارسال نظر</button>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold text-sm transition shadow-sm">ارسال نظر</button>
                     </form>
-                    <p class="text-xs text-gray-500 mt-4 text-center">تایید با نام کاربری: <strong class="text-slate-700">{{ request.user.username }}</strong></p>
+                    <p class="text-xs text-gray-500 mt-3 text-center">تایید با نام کاربری: <strong class="text-slate-700">{{ request.user.username }}</strong></p>
                 {% else %}
                     <div class="bg-orange-50 p-4 rounded-xl border border-orange-200 text-center">
-                        <p class="text-orange-600 font-bold text-sm mb-3">برای ثبت نظر باید وارد حساب کاربری خود شوید.</p>
-                        <a href="{% url 'accounts:login' %}" class="inline-block bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-lg transition text-sm">ورود به حساب</a>
+                        <p class="text-orange-600 font-bold text-xs sm:text-sm mb-3">برای ثبت نظر باید وارد حساب کاربری خود شوید.</p>
+                        <a href="{% url 'accounts:login' %}" class="inline-block bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-lg transition text-xs sm:text-sm">ورود به حساب</a>
                     </div>
                 {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- محصولات مشابه -->
+    <!-- محصولات مشابه (۲ ستون در موبایل، ۴ ستون در دسکتاپ) -->
     {% if similar_products %}
-    <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100">
-        <h3 class="text-2xl font-bold text-slate-800 border-b border-gray-100 pb-4 mb-6">شاید از این لباس‌ها هم خوشتان بیاید</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+    <div class="bg-white p-4 sm:p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100">
+        <h3 class="text-lg sm:text-2xl font-bold text-slate-800 border-b border-gray-100 pb-3.5 mb-5 sm:mb-6">شاید از این لباس‌ها هم خوشتان بیاید</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {% for similar in similar_products %}
                 <div class="group text-center transition duration-300">
                     <a href="{% url 'product_detail' similar.id %}" class="block">
-                        <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-slate-50 mb-3 relative">
+                        <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-slate-50 mb-2.5 relative">
                             {% if similar.images.first %}
                                 <img src="{{ similar.images.first.image.url }}" alt="{{ similar.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             {% elif similar.image %}
@@ -278,7 +300,7 @@
                                 <div class="w-full h-full flex items-center justify-center text-slate-300 text-3xl">📷</div>
                             {% endif %}
                         </div>
-                        <h4 class="text-slate-700 font-bold group-hover:text-blue-600 transition line-clamp-1 text-sm md:text-base">{{ similar.name }}</h4>
+                        <h4 class="text-slate-700 font-bold group-hover:text-emerald-600 transition line-clamp-1 text-xs sm:text-base">{{ similar.name }}</h4>
                     </a>
                 </div>
             {% endfor %}
@@ -288,17 +310,40 @@
 
 </div>
 
-<!-- اسکریپت‌های مربوط به سایز هوشمند، گالری و فرم -->
 <script>
-    // اسکریپت تغییر عکس گالری
-    function changeMainImage(imageUrl) {
+    function changeMainImage(imageUrl, btnElement) {
         const mainImage = document.getElementById('main-product-image');
         if (mainImage) {
             mainImage.src = imageUrl;
         }
+        document.querySelectorAll('.thumb-btn').forEach(btn => {
+            btn.classList.remove('border-emerald-500');
+            btn.classList.add('border-transparent');
+        });
+        if (btnElement) {
+            btnElement.classList.remove('border-transparent');
+            btnElement.classList.add('border-emerald-500');
+        }
     }
 
-    // اسکریپت پیشنهاد هوشمند سایز
+    function selectSizeByPill(sizeId) {
+        const select = document.getElementById('size-select');
+        if (!select) return;
+        select.value = sizeId;
+        updateProductUI();
+    }
+
+    function highlightActivePill(sizeId) {
+        document.querySelectorAll('.size-pill').forEach(pill => {
+            const isMatch = sizeId && pill.getAttribute('data-size-id') === String(sizeId);
+            if (isMatch) {
+                pill.className = 'size-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition cursor-pointer shadow-sm';
+            } else {
+                pill.className = 'size-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-gray-200 bg-slate-50 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 transition cursor-pointer';
+            }
+        });
+    }
+
     {% if user.is_authenticated and children %}
     const availableSizes = [
         {% for size in product.sizes.all %}
@@ -315,7 +360,7 @@
         
         if (isNaN(childHeight) || childHeight === 0) {
             resultDiv.innerHTML = "⚠️ برای پیشنهاد سایز، ابتدا قد فرزند را در پروفایل تکمیل کنید.";
-            resultDiv.className = "text-sm font-bold text-orange-500 mt-2";
+            resultDiv.className = "text-xs sm:text-sm font-bold text-orange-500 mt-2.5";
             return;
         }
 
@@ -329,19 +374,18 @@
 
         if (bestFit) {
             resultDiv.innerHTML = "✅ پیشنهاد سیستم: <span>" + bestFit.name + "</span> (به صورت خودکار انتخاب شد)";
-            resultDiv.className = "text-sm font-bold text-emerald-600 mt-2";
+            resultDiv.className = "text-xs sm:text-sm font-bold text-emerald-600 mt-2.5";
             sizeSelectDropdown.value = bestFit.id;
             updateProductUI();
         } else {
             resultDiv.innerHTML = "❌ متاسفانه سایز مناسبی برای این قد در این مدل موجود نیست.";
-            resultDiv.className = "text-sm font-bold text-red-600 mt-2";
+            resultDiv.className = "text-xs sm:text-sm font-bold text-red-600 mt-2.5";
             sizeSelectDropdown.value = "";
             updateProductUI();
         }
     });
     {% endif %}
 
-    // اسکریپت آپدیت قیمت و موجودی بر اساس انتخاب کاربر
     function updateProductUI() {
         const select = document.getElementById("size-select");
         const selectedOption = select.options[select.selectedIndex];
@@ -352,13 +396,15 @@
         const notifyBox = document.getElementById("notify-stock-box");
         const notifySizeInput = document.getElementById("notify-size-id");
 
+        highlightActivePill(select.value);
+
         if (select.value === "") {
             infoBox.classList.add("hidden");
             notifyBox.classList.add("hidden");
             qtyInput.disabled = false;
             qtyInput.value = 1;
             btn.disabled = true;
-            btn.className = "w-full mt-4 py-4 rounded-xl font-bold text-lg text-white bg-slate-400 transition flex items-center justify-center gap-2 cursor-not-allowed";
+            btn.className = "w-full mt-2 py-3.5 sm:py-4 rounded-xl font-extrabold text-sm sm:text-lg text-white bg-slate-400 transition flex items-center justify-center gap-2 cursor-not-allowed";
             btn.innerText = "ابتدا سایز را انتخاب کنید";
         } else {
             infoBox.classList.remove("hidden");
@@ -367,7 +413,7 @@
             const stock = parseInt(selectedOption.getAttribute("data-stock"));
             const rawFeatures = selectedOption.getAttribute("data-features");
 
-            document.getElementById("display-price").innerHTML = price + " <span class='text-lg font-normal text-gray-500'>تومان</span>";
+            document.getElementById("display-price").innerHTML = price + " <span class='text-base sm:text-lg font-normal text-gray-500'>تومان</span>";
 
             featuresBox.innerHTML = "";
             const cleanFeatures = rawFeatures.replace(/\\u000D\\u000A|\\n|\\r\\n/g, '\n').split('\n');
@@ -377,7 +423,7 @@
                 if (line && line !== "بدون ویژگی خاص") {
                     const badge = document.createElement("span");
                     badge.innerText = line;
-                    badge.className = "bg-white text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold border border-gray-200 shadow-sm";
+                    badge.className = "bg-white text-slate-700 px-3 py-1 rounded-lg text-xs font-bold border border-gray-200 shadow-sm";
                     featuresBox.appendChild(badge);
                 }
             });
@@ -389,9 +435,8 @@
             const stockDisplay = document.getElementById("display-stock");
             if (stock > 0) {
                 stockDisplay.innerHTML = "<i class='fa-solid fa-check-circle'></i> موجود در انبار (" + stock + " عدد)";
-                stockDisplay.className = "text-sm mb-4 text-emerald-600 font-bold flex items-center gap-1";
+                stockDisplay.className = "text-xs sm:text-sm mb-3 text-emerald-600 font-bold flex items-center gap-1";
 
-                // هماهنگ کردن سقف تعداد با موجودی انبار
                 qtyInput.disabled = false;
                 qtyInput.max = stock;
                 if (parseInt(qtyInput.value) > stock || parseInt(qtyInput.value) < 1) {
@@ -401,24 +446,26 @@
                 notifyBox.classList.add("hidden");
 
                 btn.disabled = false;
-                btn.className = "w-full mt-4 py-4 rounded-xl font-bold text-lg text-white bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:-translate-y-1 transition duration-300 flex items-center justify-center gap-3 cursor-pointer";
-                btn.innerHTML = "<i class='fa-solid fa-cart-plus text-xl'></i> افزودن به سبد خرید";
+                btn.className = "w-full mt-2 py-3.5 sm:py-4 rounded-xl font-extrabold text-sm sm:text-lg text-white bg-emerald-600 hover:bg-emerald-700 hover:shadow-lg transition duration-200 flex items-center justify-center gap-2.5 cursor-pointer";
+                btn.innerHTML = "<i class='fa-solid fa-cart-plus text-lg sm:text-xl'></i> افزودن به سبد خرید";
             } else {
                 stockDisplay.innerHTML = "<i class='fa-solid fa-xmark-circle'></i> این سایز در حال حاضر ناموجود است";
-                stockDisplay.className = "text-sm mb-4 text-red-500 font-bold flex items-center gap-1";
+                stockDisplay.className = "text-xs sm:text-sm mb-3 text-red-500 font-bold flex items-center gap-1";
 
                 qtyInput.disabled = true;
                 qtyInput.value = 0;
 
-                // نمایش باکس خبرم کن برای همین سایز
                 notifySizeInput.value = select.value;
                 notifyBox.classList.remove("hidden");
 
                 btn.disabled = true;
-                btn.className = "w-full mt-4 py-4 rounded-xl font-bold text-lg text-white bg-red-400 transition flex items-center justify-center gap-2 cursor-not-allowed";
+                btn.className = "w-full mt-2 py-3.5 sm:py-4 rounded-xl font-extrabold text-sm sm:text-lg text-white bg-red-400 transition flex items-center justify-center gap-2 cursor-not-allowed";
                 btn.innerText = "ناموجود";
             }
         }
     }
 </script>
 {% endblock %}
+```[cite: 3]
+
+این نسخه هم کاملاً با منطق فعلی صفحه جزئیات محصول و «خبرم کن» هماهنگ است و هم در موبایل روان‌تر و جمع‌وجورتر شده است[cite: 3]. بعد از این، سراغ **سبد خرید (`cart_detail.html`)** یا **صفحه پروفایل و فرزندان** برویم؟
