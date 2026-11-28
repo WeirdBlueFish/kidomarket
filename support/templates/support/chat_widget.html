@@ -1,0 +1,206 @@
+<!-- ویجت شناور پشتیبانی آنلاین کی‌دو مارکت -->
+<div id="kido-support-widget" class="fixed bottom-5 left-5 z-50 font-sans" dir="rtl">
+    
+    <!-- پنجره گفتگو -->
+    <div id="kido-chat-box" class="hidden mb-3 w-[340px] sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col transition-all duration-300">
+        
+        <!-- هدر پنجره چت -->
+        <div class="bg-gradient-to-l from-blue-600 to-sky-500 text-white p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm m-0">پشتیبانی آنلاین کی‌دو مارکت</h4>
+                    <span class="text-[11px] text-sky-100 flex items-center gap-1.5 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        پاسخگویی سریع در تلگرام و سایت
+                    </span>
+                </div>
+            </div>
+            <button type="button" id="kido-chat-close" class="text-white/80 hover:text-white p-1.5 rounded-lg transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- کانتینر پیام‌ها -->
+        <div id="kido-chat-messages" class="p-4 h-72 overflow-y-auto bg-slate-50 flex flex-col gap-3 text-sm">
+            <!-- پیام خوش‌آمدگویی پیش‌فرض -->
+            <div class="self-start max-w-[85%] bg-white border border-gray-200 text-slate-700 p-3 rounded-2xl rounded-tr-sm shadow-sm leading-relaxed">
+                سلام! 👋<br>
+                سوالی درباره سایزبندی یا سفارش خود دارید؟ پیام‌تان را بنویسید تا همین‌جا پاسخ دهیم.
+            </div>
+        </div>
+
+        <!-- فرم مشخصات اختیاری برای مهمان‌ها (در صورت لاگین نبودن) -->
+        {% if not user.is_authenticated %}
+            <div id="kido-guest-info" class="px-3 pt-2.5 pb-1 bg-white border-t border-gray-100 grid grid-cols-2 gap-2">
+                <input type="text" id="kido-guest-name" placeholder="نام شما (اختیاری)"
+                       class="text-xs p-2 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-400 outline-none">
+                <input type="tel" id="kido-guest-phone" placeholder="موبایل (اختیاری)" dir="ltr"
+                       class="text-xs p-2 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-400 outline-none text-right">
+            </div>
+        {% endif %}
+
+        <!-- فرم ارسال پیام -->
+        <form id="kido-chat-form" class="p-3 bg-white border-t border-gray-100 flex items-center gap-2">
+            {% csrf_token %}
+            <input type="text" id="kido-chat-input" placeholder="پیام خود را بنویسید..." autocomplete="off"
+                   class="flex-1 text-sm p-2.5 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-500 focus:bg-white outline-none transition">
+            <button type="submit" id="kido-chat-submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-xl flex items-center justify-center transition shrink-0 shadow-sm">
+                <i class="fa-solid fa-paper-plane text-sm"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- دکمه شناور باز کردن چت -->
+    <button type="button" id="kido-chat-toggle"
+            class="relative bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-2xl shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-300 group">
+        <i class="fa-solid fa-comments text-2xl group-hover:scale-110 transition"></i>
+        
+        <!-- نشانگر تعداد پیام‌های خوانده‌نشده -->
+        <span id="kido-unread-badge"
+              class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[11px] font-bold min-w-[22px] h-[22px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow">
+            0
+        </span>
+    </button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toggleBtn = document.getElementById('kido-chat-toggle');
+    const closeBtn = document.getElementById('kido-chat-close');
+    const chatBox = document.getElementById('kido-chat-box');
+    const messagesBox = document.getElementById('kido-chat-messages');
+    const chatForm = document.getElementById('kido-chat-form');
+    const chatInput = document.getElementById('kido-chat-input');
+    const unreadBadge = document.getElementById('kido-unread-badge');
+
+    const sendUrl = "{% url 'support:send_message' %}";
+    const fetchUrl = "{% url 'support:get_messages' %}";
+
+    let lastMessageId = 0;
+    let isOpen = false;
+
+    function getCsrfToken() {
+        const input = chatForm.querySelector('input[name="csrfmiddlewaretoken"]');
+        return input ? input.value : '';
+    }
+
+    function appendMessage(msg) {
+        if (document.getElementById('kido-msg-' + msg.id)) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.id = 'kido-msg-' + msg.id;
+
+        if (msg.sender === 'customer') {
+            wrapper.className = 'self-end max-w-[82%] bg-blue-600 text-white p-3 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed';
+        } else {
+            wrapper.className = 'self-start max-w-[82%] bg-white border border-gray-200 text-slate-800 p-3 rounded-2xl rounded-tr-sm shadow-sm leading-relaxed';
+        }
+
+        const textDiv = document.createElement('div');
+        textDiv.className = 'whitespace-pre-line break-words';
+        textDiv.textContent = msg.text;
+
+        const timeDiv = document.createElement('div');
+        timeDiv.className = 'text-[10px] mt-1 opacity-75 text-left';
+        timeDiv.textContent = msg.created_at;
+
+        wrapper.appendChild(textDiv);
+        wrapper.appendChild(timeDiv);
+        messagesBox.appendChild(wrapper);
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+
+        if (msg.id > lastMessageId) {
+            lastMessageId = msg.id;
+        }
+    }
+
+    function updateBadge(count) {
+        if (!isOpen && count > 0) {
+            unreadBadge.textContent = count;
+            unreadBadge.classList.remove('hidden');
+        } else {
+            unreadBadge.classList.add('hidden');
+        }
+    }
+
+    async function fetchMessages(markRead = false) {
+        try {
+            const url = `${fetchUrl}?after_id=${lastMessageId}${markRead ? '&mark_read=1' : ''}`;
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.ok && Array.isArray(data.messages)) {
+                data.messages.forEach(appendMessage);
+                updateBadge(data.unread_count || 0);
+            }
+        } catch (err) {
+            // خطاهای موقت شبکه نادیده گرفته می‌شوند
+        }
+    }
+
+    toggleBtn.addEventListener('click', function () {
+        isOpen = !isOpen;
+        chatBox.classList.toggle('hidden', !isOpen);
+        if (isOpen) {
+            unreadBadge.classList.add('hidden');
+            chatInput.focus();
+            fetchMessages(true);
+        }
+    });
+
+    closeBtn.addEventListener('click', function () {
+        isOpen = false;
+        chatBox.classList.add('hidden');
+    });
+
+    chatForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        const nameInput = document.getElementById('kido-guest-name');
+        const phoneInput = document.getElementById('kido-guest-phone');
+
+        const payload = {
+            message: text,
+            name: nameInput ? nameInput.value.trim() : '',
+            phone: phoneInput ? phoneInput.value.trim() : '',
+        };
+
+        chatInput.value = '';
+        chatInput.disabled = true;
+
+        try {
+            const res = await fetch(sendUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (data.ok && data.message) {
+                appendMessage(data.message);
+                const guestBox = document.getElementById('kido-guest-info');
+                if (guestBox && (payload.name || payload.phone)) {
+                    guestBox.classList.add('hidden');
+                }
+            }
+        } finally {
+            chatInput.disabled = false;
+            chatInput.focus();
+        }
+    });
+
+    // دریافت پیام‌های قبلی در شروع و چک کردن پیام جدید هر ۴ ثانیه
+    fetchMessages(false);
+    setInterval(function () {
+        fetchMessages(isOpen);
+    }, 4000);
+});
+</script>
