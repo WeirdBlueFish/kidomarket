@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'coupens',
     'cloudinary_storage',
     'cloudinary',
+    'support',
 ]
 
 MIDDLEWARE = [

@@ -154,3 +154,54 @@ def post_product_to_channel(product):
             _send_request('sendMessage', payload)
 
     run_async(_publish)
+
+def send_support_message_to_admin(chat_msg):
+    """
+    پیام مشتری را به ربات مدیریت می‌فرستد و message_id تلگرام را روی ChatMessage ذخیره می‌کند
+    تا پاسخ‌های Reply شده در تلگرام به همین تیکت وصل شوند.
+    """
+    from django.db import close_old_connections
+
+    token = getattr(settings, 'TELEGRAM_BOT_TOKEN', '')
+    chat_id = getattr(settings, 'TELEGRAM_ADMIN_CHAT_ID', '')
+    if not token or token == 'توکن_ربات_شما' or not chat_id:
+        return
+
+    session = chat_msg.session
+    user_info = f"@{session.user.username}" if session.user else "مهمان"
+    phone_text = session.phone or "-"
+
+    text = (
+        f"💬 <b>پیام جدید پشتیبانی</b> | تیکت <code>#{session.id}</code>\n"
+        f"━━━━━━━━━━━━━━\n"
+        f"👤 <b>نام:</b> {session.customer_name} ({user_info})\n"
+        f"📞 <b>شماره:</b> <code>{phone_text}</code>\n"
+        f"━━━━━━━━━━━━━━\n"
+        f"{chat_msg.text}\n\n"
+        f"↩️ <i>برای پاسخ دادن، روی همین پیام Reply بزنید.</i>"
+    )
+
+    def _task():
+        close_old_connections()
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        payload = {
+            'chat_id': chat_id,
+            'text': text,
+            'parse_mode': 'HTML',
+        }
+        try:
+            res = requests.post(url, data=payload, timeout=10)
+            data = res.json()
+            if res.status_code == 200 and data.get('ok'):
+                tg_msg_id = data['result'].get('message_id')
+                if tg_msg_id:
+                    chat_msg.telegram_message_id = tg_msg_id
+                    chat_msg.save(update_fields=['telegram_message_id'])
+            else:
+                print(f"❌ Telegram Support Error: {res.status_code} - {res.text}")
+        except Exception as e:
+            print(f"❌ Telegram Support Exception: {e}")
+        finally:
+            close_old_connections()
+
+    run_async(_task)

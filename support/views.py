@@ -1,0 +1,179 @@
+import json
+from django.conf import settings
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
+from django.utils import timezone
+from core.telegram_utils import send_support_message_to_admin
+from .models import ChatSession, ChatMessage
+
+
+def _get_or_create_session(request, customer_name="", phone=""):
+    if not request.session.session_key:
+        request.session.create()
+    session_key = request.session.session_key
+
+    user = request.user if request.user.is_authenticated else None
+
+    if user:
+        session = ChatSession.objects.filter(user=user, is_open=True).first()
+        if not session:
+            session = ChatSession.objects.filter(session_key=session_key, is_open=True).first()
+            if session and not session.user:
+                session.user = user
+                session.save(update_fields=['user'])
+    else:
+        session = ChatSession.objects.filter(session_key=session_key, is_open=True).first()
+
+    if not session:
+        default_name = customer_name or (user.get_full_name() or user.username if user else "مهمان")
+        default_phone = phone or (getattr(getattr(user, 'profile', None), 'phone', None) if user else None)
+        session = ChatSession.objects.create(
+            user=user,
+            session_key=session_key,
+            customer_name=default_name,
+            phone=default_phone,
+            is_open=True,
+        )
+    else:
+        updated_fields = []
+        if customer_name and (not session.customer_name or session.customer_name == "مهمان"):
+            session.customer_name = customer_name
+            updated_fields.append('customer_name')
+        if phone and not session.phone:
+            session.phone = phone
+            updated_fields.append('phone')
+        if updated_fields:
+            session.save(update_fields=updated_fields)
+
+    return session
+
+
+@require_POST
+def send_message_view(request):
+    try:
+        data = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        data = request.POST
+
+    text = (data.get('message') or '').strip()
+    customer_name = (data.get('name') or '').strip()
+    phone = (data.get('phone') or '').strip()
+
+    if not text:
+        return JsonResponse({'ok': False, 'error': 'متن پیام نمی‌تواند خالی باشد.'}, status=400)
+
+    session = _get_or_create_session(request, customer_name=customer_name, phone=phone)
+
+    msg = ChatMessage.objects.create(
+        session=session,
+        sender='customer',
+        text=text,
+        is_read_by_customer=True,
+    )
+    ChatSession.objects.filter(id=session.id).update(updated_at=timezone.now())
+
+    send_support_message_to_admin(msg)
+
+    return JsonResponse({
+        'ok': True,
+        'ticket_id': session.id,
+        'message': {
+            'id': msg.id,
+            'sender': msg.sender,
+            'text': msg.text,
+            'created_at': timezone.localtime(msg.created_at).strftime('%H:%M'),
+        }
+    })
+
+
+@require_GET
+def get_messages_view(request):
+    if not request.session.session_key:
+        return JsonResponse({'ok': True, 'ticket_id': None, 'messages': [], 'unread_count': 0})
+
+    user = request.user if request.user.is_authenticated else None
+    session_key = request.session.session_key
+
+    if user:
+        session = ChatSession.objects.filter(user=user, is_open=True).first() or \
+                  ChatSession.objects.filter(session_key=session_key, is_open=True).first()
+    else:
+        session = ChatSession.objects.filter(session_key=session_key, is_open=True).first()
+
+    if not session:
+        return JsonResponse({'ok': True, 'ticket_id': None, 'messages': [], 'unread_count': 0})
+
+    try:
+        after_id = int(request.GET.get('after_id', 0))
+    except ValueError:
+        after_id = 0
+
+    mark_read = request.GET.get('mark_read') == '1'
+
+    qs = session.messages.filter(id__gt=after_id).order_by('id')
+    if mark_read:
+        session.messages.filter(sender='support', is_read_by_customer=False).update(is_read_by_customer=True)
+
+    unread_count = session.messages.filter(sender='support', is_read_by_customer=False).count()
+
+    messages_data = [
+        {
+            'id': m.id,
+            'sender': m.sender,
+            'text': m.text,
+            'created_at': timezone.localtime(m.created_at).strftime('%H:%M'),
+        }
+        for m in qs
+    ]
+
+    return JsonResponse({
+        'ok': True,
+        'ticket_id': session.id,
+        'messages': messages_data,
+        'unread_count': unread_count,
+    })
+
+
+@csrf_exempt
+@require_POST
+def telegram_webhook(request):
+    try:
+        update = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({'ok': False}, status=400)
+
+    message = update.get('message') or update.get('edited_message')
+    if not message:
+        return JsonResponse({'ok': True})
+
+    # فقط پیام‌های ارسال‌شده در چت ادمین (یا گروه مدیریت) پذیرفته می‌شوند
+    admin_chat_id = str(getattr(settings, 'TELEGRAM_ADMIN_CHAT_ID', '')).strip()
+    incoming_chat_id = str(message.get('chat', {}).get('id', '')).strip()
+    if admin_chat_id and incoming_chat_id != admin_chat_id:
+        return JsonResponse({'ok': True})
+
+    reply_to = message.get('reply_to_message')
+    reply_text = (message.get('text') or '').strip()
+
+    if not reply_to or not reply_text:
+        return JsonResponse({'ok': True})
+
+    replied_msg_id = reply_to.get('message_id')
+    if not replied_msg_id:
+        return JsonResponse({'ok': True})
+
+    parent_msg = ChatMessage.objects.filter(telegram_message_id=replied_msg_id).select_related('session').first()
+    if not parent_msg:
+        return JsonResponse({'ok': True})
+
+    session = parent_msg.session
+    ChatMessage.objects.create(
+        session=session,
+        sender='support',
+        text=reply_text,
+        is_read_by_customer=False,
+    )
+    ChatSession.objects.filter(id=session.id).update(updated_at=timezone.now())
+
+    return JsonResponse({'ok': True})

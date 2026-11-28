@@ -30,6 +30,7 @@ urlpatterns = [
     path('payment/', include('payment.urls')),
     path('accounts/', include('accounts.urls')),
     path('coupens/', include('coupens.urls')),
+    path('support/', include('support.urls')),
 ]
 
 if settings.DEBUG:
