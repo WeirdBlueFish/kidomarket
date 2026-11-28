@@ -38,7 +38,7 @@ def product_list(request):
                 ).distinct()
 
     gender = request.GET.get('gender')
-    if not selected_child and gender in ['boy', 'girl']:
+    if not selected_child and gender in ['boy', 'girl', 'unisex']:
         products = products.filter(gender=gender)
 
     search_query = request.GET.get('q')

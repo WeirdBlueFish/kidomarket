@@ -1,38 +1,110 @@
 {% extends "products/base.html" %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
-    
-    <!-- هدر صفحه و فیلترهای سریع -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 sm:mb-8">
-        <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-800">فروشگاه کی‌دو مارکت</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1 font-bold">جدیدترین لباس‌های بچگانه با بهترین کیفیت</p>
-        </div>
-        
-        <!-- دکمه‌های فیلتر جنسیت -->
-        <div class="flex w-full sm:w-auto bg-slate-100 p-1 rounded-xl">
-            <a href="{% url 'product_list' %}" class="flex-1 sm:flex-initial text-center px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition {% if not request.GET.gender %}bg-white shadow-sm text-slate-800{% else %}text-slate-500 hover:text-slate-800{% endif %}">
-                همه
-            </a>
-            <a href="?gender=girl" class="flex-1 sm:flex-initial text-center px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition {% if request.GET.gender == 'girl' %}bg-pink-500 text-white shadow-sm{% else %}text-slate-500 hover:text-pink-500{% endif %}">
-                دخترانه
-            </a>
-            <a href="?gender=boy" class="flex-1 sm:flex-initial text-center px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition {% if request.GET.gender == 'boy' %}bg-orange-500 text-white shadow-sm{% else %}text-slate-500 hover:text-orange-500{% endif %}">
-                پسرانه
-            </a>
-        </div>
-    </div>
+<div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
 
-    <!-- نوار فیلتر هوشمند تک‌کلیکی بر اساس فرزندان کاربر -->
+    <!-- ۱. بنر هیرو (فقط زمانی که فیلتر یا جستجوی خاصی فعال نباشد) -->
+    {% if not request.GET.gender and not request.GET.q and not request.GET.category and not selected_child %}
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-600 via-teal-500 to-sky-500 text-white p-5 sm:p-8 md:p-10 mb-6 sm:mb-8 shadow-md">
+        <div class="absolute -top-12 -left-12 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 right-10 w-56 h-56 rounded-full bg-amber-300/15 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="max-w-xl">
+                <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm text-white text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full mb-3">
+                    <span>✨</span> کالکشن جدید پوشاک ۱ تا ۱۶ سال
+                </span>
+                <h1 class="text-xl sm:text-3xl md:text-4xl font-extrabold leading-snug mb-2.5">
+                    انتخاب لباس کودک، دقیق به اندازه قد و لبخند او!
+                </h1>
+                <p class="text-xs sm:text-sm text-emerald-50 leading-relaxed mb-5">
+                    دیگر نگران کوچک یا بزرگ بودن سایز نباشید؛ با ثبت قد، سن و فرم اندام فرزندتان، دقیق‌ترین سایز هر لباس را به شما پیشنهاد می‌دهیم.
+                </p>
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <a href="#products-section"
+                       class="bg-white text-emerald-700 hover:bg-emerald-50 font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span>مشاهده محصولات</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:profile' %}"
+                           class="bg-slate-900/25 hover:bg-slate-900/35 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>مدیریت سایز فرزندان</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}"
+                           class="bg-slate-900/25 hover:bg-slate-900/35 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-gift"></i>
+                            <span>دریافت ۱۵٪ تخفیف تولد</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- کارت بصری سمت چپ در دسکتاپ -->
+            <div class="hidden md:flex items-center gap-3 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 shrink-0">
+                <div class="w-16 h-16 rounded-2xl bg-white text-4xl flex items-center justify-center shadow-sm">
+                    🧸
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-emerald-100 font-medium">پشتیبانی و مشاوره سایز</div>
+                    <div class="font-extrabold text-base mt-0.5">پاسخگویی آنلاین و سریع</div>
+                    <div class="text-[11px] text-white/85 mt-1">ارسال سریع به سراسر کشور</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ۲. کارت‌های دسترسی سریع به دسته‌بندی‌ها -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
+        <a href="{% url 'product_list' %}?gender=girl#products-section"
+           class="group bg-gradient-to-l from-pink-50 to-rose-50/70 hover:from-pink-100/80 hover:to-rose-100/70 border border-pink-100 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between transition">
+            <div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-800 group-hover:text-pink-600 transition">دخترانه</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">پیراهن، ست و راحتی</div>
+            </div>
+            <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform">👧</span>
+        </a>
+
+        <a href="{% url 'product_list' %}?gender=boy#products-section"
+           class="group bg-gradient-to-l from-orange-50 to-amber-50/70 hover:from-orange-100/80 hover:to-amber-100/70 border border-orange-100 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between transition">
+            <div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-800 group-hover:text-orange-600 transition">پسرانه</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">تیشرت، شلوار و ست</div>
+            </div>
+            <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform">👦</span>
+        </a>
+
+        <a href="{% url 'product_list' %}?gender=unisex#products-section"
+           class="group bg-gradient-to-l from-sky-50 to-blue-50/70 hover:from-sky-100/80 hover:to-blue-100/70 border border-sky-100 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between transition">
+            <div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-800 group-hover:text-sky-600 transition">اسپرت</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">مناسب دختر و پسر</div>
+            </div>
+            <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform">✨</span>
+        </a>
+
+        <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+           class="group bg-gradient-to-l from-emerald-50 to-teal-50/70 hover:from-emerald-100/80 hover:to-teal-100/70 border border-emerald-100 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between transition">
+            <div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-800 group-hover:text-emerald-600 transition">پیشنهاد سایز</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">بر اساس قد و سن کودک</div>
+            </div>
+            <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform">📏</span>
+        </a>
+    </section>
+    {% endif %}
+
+    <!-- ۳. نوار فیلتر هوشمند تک‌کلیکی بر اساس فرزندان کاربر -->
     {% if user.is_authenticated and user_children %}
-        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 sm:p-4 mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-3.5 sm:p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs sm:text-sm font-bold text-slate-700 ml-1">
                     <i class="fa-solid fa-wand-magic-sparkles text-blue-500 ml-1"></i> خرید هوشمند برای:
                 </span>
                 {% for child in user_children %}
-                    <a href="?child={{ child.id }}"
+                    <a href="?child={{ child.id }}#products-section"
                        class="px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border
                        {% if selected_child and selected_child.id == child.id %}
                            bg-blue-600 text-white border-blue-600 shadow-sm
@@ -51,9 +123,55 @@
             {% endif %}
         </div>
     {% endif %}
+
+    <!-- ۴. هدر بخش محصولات و تب‌های فیلتر جنسیت -->
+    <div id="products-section" class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4 mb-5 sm:mb-6 scroll-mt-24">
+        <div>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+                {% if current_search %}
+                    <span>نتایج جستجو برای «{{ current_search }}»</span>
+                {% elif selected_child %}
+                    <span>پیشنهادهای مناسب {{ selected_child.name }}</span>
+                {% elif request.GET.gender == 'girl' %}
+                    <span>پوشاک دخترانه</span>
+                {% elif request.GET.gender == 'boy' %}
+                    <span>پوشاک پسرانه</span>
+                {% elif request.GET.gender == 'unisex' %}
+                    <span>پوشاک اسپرت</span>
+                {% else %}
+                    <span>جدیدترین محصولات فروشگاه</span>
+                {% endif %}
+            </h2>
+            {% if current_search or request.GET.gender or current_category or selected_child %}
+                <a href="{% url 'product_list' %}" class="inline-block text-xs font-bold text-emerald-600 hover:text-emerald-700 mt-1">
+                    ← بازگشت به همه محصولات
+                </a>
+            {% endif %}
+        </div>
+        
+        <!-- تب‌های فیلتر جنسیت -->
+        <div class="flex w-full md:w-auto bg-slate-100 p-1 rounded-xl overflow-x-auto">
+            <a href="{% url 'product_list' %}#products-section"
+               class="flex-1 md:flex-initial text-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap {% if not request.GET.gender %}bg-white shadow-sm text-slate-800{% else %}text-slate-500 hover:text-slate-800{% endif %}">
+                همه
+            </a>
+            <a href="?gender=girl#products-section"
+               class="flex-1 md:flex-initial text-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap {% if request.GET.gender == 'girl' %}bg-pink-500 text-white shadow-sm{% else %}text-slate-500 hover:text-pink-500{% endif %}">
+                دخترانه
+            </a>
+            <a href="?gender=boy#products-section"
+               class="flex-1 md:flex-initial text-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap {% if request.GET.gender == 'boy' %}bg-orange-500 text-white shadow-sm{% else %}text-slate-500 hover:text-orange-500{% endif %}">
+                پسرانه
+            </a>
+            <a href="?gender=unisex#products-section"
+               class="flex-1 md:flex-initial text-center px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap {% if request.GET.gender == 'unisex' %}bg-sky-500 text-white shadow-sm{% else %}text-slate-500 hover:text-sky-500{% endif %}">
+                اسپرت
+            </a>
+        </div>
+    </div>
     
-    <!-- گرید کارت‌های محصول (حداقل ۲ ستون در موبایل) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-10 sm:mb-12">
+    <!-- ۵. گرید کارت‌های محصول (۲ ستون در موبایل، ۴ ستون در دسکتاپ) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8 sm:mb-10">
         {% for product in products %}
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col group">
             
@@ -69,14 +187,18 @@
                     </div>
                 {% endif %}
                 
-                <!-- نشانگرهای شناور (Badge) -->
+                <!-- نشانگر جنسیت -->
                 <div class="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1.5">
                     {% if product.gender == 'girl' %}
-                        <span class="bg-pink-100 text-pink-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-pink-200">دخترانه</span>
+                        <span class="bg-pink-100/95 text-pink-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-pink-200">دخترانه</span>
                     {% elif product.gender == 'boy' %}
-                        <span class="bg-orange-100 text-orange-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-orange-200">پسرانه</span>
+                        <span class="bg-orange-100/95 text-orange-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-orange-200">پسرانه</span>
+                    {% elif product.gender == 'unisex' %}
+                        <span class="bg-sky-100/95 text-sky-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-sky-200">اسپرت</span>
                     {% endif %}
                 </div>
+
+                <!-- نشانگر رنج سنی -->
                 <div class="absolute top-2 left-2 sm:top-3 sm:left-3">
                     <span class="bg-white/90 backdrop-blur text-slate-700 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm">
                         {{ product.min_age }} تا {{ product.max_age }} سال
@@ -87,35 +209,83 @@
             <!-- اطلاعات محصول -->
             <div class="p-3 sm:p-4 flex flex-col flex-1">
                 <a href="{% url 'product_detail' product.id %}">
-                    <h3 class="text-sm sm:text-lg font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-blue-600 transition">{{ product.name }}</h3>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-emerald-600 transition">{{ product.name }}</h3>
                 </a>
-                <!-- توضیحات کوتاه شده در موبایل مخفی و در دسکتاپ نمایش داده می‌شود تا کارت‌ها جمع‌وجور بمانند -->
-                <p class="hidden sm:block text-xs text-gray-500 line-clamp-2 mb-4 leading-relaxed">{{ product.description }}</p>
+                <p class="hidden sm:block text-xs text-gray-500 line-clamp-2 mb-3 leading-relaxed">{{ product.description }}</p>
                 
-                <div class="mt-auto pt-2">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 mb-3 sm:mb-4">
-                        <span class="text-xs sm:text-sm font-bold text-gray-400">قیمت:</span>
-                        <span class="text-sm sm:text-lg font-bold text-emerald-600">{{ product.price }} <span class="text-[10px] sm:text-xs text-gray-400 font-normal">تومان</span></span>
+                <div class="mt-auto pt-2 border-t border-gray-50">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 mb-2.5 sm:mb-3">
+                        <span class="text-[11px] sm:text-xs font-bold text-gray-400">قیمت:</span>
+                        <span class="text-sm sm:text-base font-extrabold text-emerald-600">{{ product.price }} <span class="text-[10px] sm:text-xs text-gray-400 font-normal">تومان</span></span>
                     </div>
                     
-                    <!-- دکمه خرید -->
-                    <a href="{% url 'product_detail' product.id %}" class="w-full flex items-center justify-center gap-1.5 sm:gap-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white font-bold py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm transition">
+                    <a href="{% url 'product_detail' product.id %}" class="w-full flex items-center justify-center gap-1.5 sm:gap-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white font-bold py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm transition">
                         <i class="fa-solid fa-bag-shopping"></i>
-                        <span>مشاهده و خرید</span>
+                        <span>مشاهده و انتخاب سایز</span>
                     </a>
                 </div>
             </div>
             
         </div>
         {% empty %}
-        <!-- حالت خالی -->
-        <div class="col-span-full py-16 text-center text-gray-500 bg-slate-50 rounded-3xl border-2 border-dashed border-gray-200">
-            <i class="fa-solid fa-box-open text-5xl mb-4 text-gray-300"></i>
-            <p class="font-bold text-lg text-slate-600">محصولی در این دسته‌بندی یافت نشد.</p>
-            <a href="{% url 'product_list' %}" class="inline-block mt-4 text-blue-600 hover:text-blue-700 font-bold transition">مشاهده همه محصولات ←</a>
+        <div class="col-span-full py-14 text-center text-gray-500 bg-white rounded-3xl border-2 border-dashed border-gray-200">
+            <i class="fa-solid fa-box-open text-5xl mb-3 text-gray-300"></i>
+            <p class="font-bold text-base sm:text-lg text-slate-600">محصولی با این مشخصات یافت نشد.</p>
+            <a href="{% url 'product_list' %}" class="inline-block mt-3 text-sm text-emerald-600 hover:text-emerald-700 font-bold transition">مشاهده همه محصولات ←</a>
         </div>
         {% endfor %}
     </div>
-    
+
+    <!-- ۶. صفحه‌بندی (Pagination) -->
+    {% if products.has_other_pages %}
+    <div class="flex items-center justify-center gap-2 mb-10 sm:mb-12">
+        {% if products.has_previous %}
+            <a href="?page={{ products.previous_page_number }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}{% if current_search %}&q={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if selected_child %}&child={{ selected_child.id }}{% endif %}#products-section"
+               class="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 text-xs sm:text-sm font-bold transition">
+                قبلی
+            </a>
+        {% endif %}
+
+        {% for num in products.paginator.page_range %}
+            {% if products.number == num %}
+                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center shadow-sm">
+                    {{ num }}
+                </span>
+            {% else %}
+                <a href="?page={{ num }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}{% if current_search %}&q={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if selected_child %}&child={{ selected_child.id }}{% endif %}#products-section"
+                   class="w-9 h-9 rounded-xl bg-white border border-gray-200 text-slate-600 hover:border-emerald-400 hover:text-emerald-600 text-xs sm:text-sm font-bold flex items-center justify-center transition">
+                    {{ num }}
+                </a>
+            {% endif %}
+        {% endfor %}
+
+        {% if products.has_next %}
+            <a href="?page={{ products.next_page_number }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}{% if current_search %}&q={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if selected_child %}&child={{ selected_child.id }}{% endif %}#products-section"
+               class="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 text-xs sm:text-sm font-bold transition">
+                بعدی
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- ۷. بنر اطلاع‌رسانی تخفیف تولد و پروفایل کودک در پایین صفحه -->
+    <section class="rounded-3xl bg-gradient-to-l from-amber-50 via-orange-50/70 to-pink-50 border border-amber-200/70 p-5 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 sm:gap-4 text-center sm:text-right flex-col sm:flex-row">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl sm:text-3xl shrink-0">
+                🎂
+            </div>
+            <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-800">هدیه ویژه تولد فرزند شما در کیدو مارکت!</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                    با ثبت اطلاعات فرزندتان در حساب کاربری، هم سایز دقیق لباس‌ها به شما نمایش داده می‌شود و هم در ایام تولدش <strong>۱۵٪ تخفیف ویژه</strong> می‌گیرید.
+                </p>
+            </div>
+        </div>
+        <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+           class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition whitespace-nowrap shrink-0">
+            {% if user.is_authenticated %}تکمیل اطلاعات فرزندان{% else %}ثبت‌نام و ثبت فرزند{% endif %}
+        </a>
+    </section>
+
 </div>
 {% endblock %}
