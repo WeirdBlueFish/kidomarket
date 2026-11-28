@@ -46,8 +46,8 @@
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16 md:h-20 gap-3">
                 
-                <!-- بخش راست: دکمه منوی موبایل، لوگو و منوی دسته‌بندی دسکتاپ -->
-                <div class="flex items-center gap-2.5 md:gap-7">
+                <!-- بخش راست: دکمه منوی موبایل، لوگو و منوی دسکتاپ -->
+                <div class="flex items-center gap-2.5 md:gap-6">
                     
                     <!-- دکمه همبرگری موبایل -->
                     <button type="button" id="mobile-menu-btn" aria-label="باز کردن منو"
@@ -68,28 +68,110 @@
                         </div>
                     </a>
                     
-                    <!-- منوی دسته‌بندی دسکتاپ -->
-                    <nav class="hidden md:flex items-center gap-1.5 lg:gap-2">
+                    <!-- منوی دسکتاپ: همه محصولات + دسته‌بندی (کشویی) + فیلتر جنسیت (کشویی) -->
+                    <nav class="hidden md:flex items-center gap-2">
+                        
+                        <!-- ۱. همه محصولات -->
                         <a href="{% url 'product_list' %}"
-                           class="px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 {% if not request.GET.gender and request.resolver_match.url_name == 'product_list' %}bg-emerald-50 text-emerald-600{% else %}text-slate-600 hover:bg-slate-50 hover:text-emerald-600{% endif %}">
+                           class="px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 {% if not request.GET.gender and not request.GET.category and request.resolver_match.url_name == 'product_list' %}bg-emerald-50 text-emerald-600{% else %}text-slate-600 hover:bg-slate-50 hover:text-emerald-600{% endif %}">
                             <i class="fa-solid fa-store text-xs"></i>
                             <span>همه محصولات</span>
                         </a>
-                        <a href="{% url 'product_list' %}?gender=girl"
-                           class="px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 {% if request.GET.gender == 'girl' %}bg-pink-50 text-pink-600{% else %}text-slate-600 hover:bg-pink-50/70 hover:text-pink-600{% endif %}">
-                            <span>👧</span>
-                            <span>دخترانه</span>
-                        </a>
-                        <a href="{% url 'product_list' %}?gender=boy"
-                           class="px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 {% if request.GET.gender == 'boy' %}bg-orange-50 text-orange-600{% else %}text-slate-600 hover:bg-orange-50/70 hover:text-orange-600{% endif %}">
-                            <span>👦</span>
-                            <span>پسرانه</span>
-                        </a>
-                        <a href="{% url 'product_list' %}?gender=unisex"
-                           class="px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 {% if request.GET.gender == 'unisex' %}bg-sky-50 text-sky-600{% else %}text-slate-600 hover:bg-sky-50/70 hover:text-sky-600{% endif %}">
-                            <span>✨</span>
-                            <span>اسپرت</span>
-                        </a>
+
+                        <!-- ۲. منوی کشویی دسته‌بندی‌ها -->
+                        <div class="relative group desktop-dropdown">
+                            <button type="button"
+                                    onclick="toggleDesktopDropdown(this)"
+                                    class="px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 cursor-pointer {% if request.GET.category %}bg-emerald-50 text-emerald-600{% else %}text-slate-600 hover:bg-slate-50 hover:text-emerald-600{% endif %}">
+                                <i class="fa-solid fa-layer-group text-xs"></i>
+                                <span>دسته‌بندی</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 group-hover:rotate-180"></i>
+                            </button>
+
+                            <!-- پنل کشویی دسته‌بندی‌ها -->
+                            <div class="dropdown-panel hidden group-hover:block absolute top-full right-0 pt-2 w-[540px] max-w-[85vw] z-50">
+                                <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-4">
+                                    <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-gray-100">
+                                        <span class="text-xs font-extrabold text-slate-700">دسته‌بندی محصولات کیدو مارکت</span>
+                                        <a href="{% url 'product_list' %}#products-section" class="text-[11px] font-bold text-emerald-600 hover:underline">
+                                            مشاهده همه ←
+                                        </a>
+                                    </div>
+
+                                    {% if categories %}
+                                        <div class="grid grid-cols-2 gap-4 max-h-80 overflow-y-auto pl-1">
+                                            {% for cat in categories %}
+                                                <div class="bg-slate-50/70 rounded-xl p-2.5 border border-gray-100/80">
+                                                    <a href="{% url 'product_list' %}?category={{ cat.id }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}#products-section"
+                                                       class="flex items-center justify-between text-xs font-extrabold text-slate-800 hover:text-emerald-600 transition mb-1.5">
+                                                        <span>{{ cat.name }}</span>
+                                                        <i class="fa-solid fa-angle-left text-[10px] text-slate-400"></i>
+                                                    </a>
+
+                                                    {% if cat.subcategories.all %}
+                                                        <ul class="space-y-1 border-r-2 border-emerald-200 pr-2 mt-1">
+                                                            {% for sub in cat.subcategories.all %}
+                                                                <li>
+                                                                    <a href="{% url 'product_list' %}?category={{ sub.id }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}#products-section"
+                                                                       class="block text-[11px] font-medium text-slate-600 hover:text-emerald-600 hover:translate-x-[-2px] transition">
+                                                                        {{ sub.name }}
+                                                                    </a>
+                                                                </li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                    {% endif %}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <p class="text-xs text-slate-400 text-center py-4">دسته‌بندی ثبت نشده است.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ۳. منوی کشویی فیلتر جنسیت -->
+                        <div class="relative group desktop-dropdown">
+                            <button type="button"
+                                    onclick="toggleDesktopDropdown(this)"
+                                    class="px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 cursor-pointer
+                                    {% if request.GET.gender == 'girl' %}bg-pink-50 text-pink-600
+                                    {% elif request.GET.gender == 'boy' %}bg-orange-50 text-orange-600
+                                    {% elif request.GET.gender == 'unisex' %}bg-sky-50 text-sky-600
+                                    {% else %}text-slate-600 hover:bg-slate-50 hover:text-emerald-600{% endif %}">
+                                <i class="fa-solid fa-children text-xs"></i>
+                                <span>
+                                    {% if request.GET.gender == 'girl' %}دخترانه
+                                    {% elif request.GET.gender == 'boy' %}پسرانه
+                                    {% elif request.GET.gender == 'unisex' %}اسپرت
+                                    {% else %}فیلتر جنسیت{% endif %}
+                                </span>
+                                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 group-hover:rotate-180"></i>
+                            </button>
+
+                            <!-- پنل کشویی فیلتر جنسیت -->
+                            <div class="dropdown-panel hidden group-hover:block absolute top-full right-0 pt-2 w-48 z-50">
+                                <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-2 space-y-1">
+                                    <a href="{% url 'product_list' %}{% if request.GET.category %}?category={{ request.GET.category }}{% endif %}#products-section"
+                                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {% if not request.GET.gender %}bg-emerald-50 text-emerald-700{% else %}text-slate-700 hover:bg-slate-50{% endif %}">
+                                        <span class="flex items-center gap-2"><span>🛍️</span> همه جنسیت‌ها</span>
+                                    </a>
+                                    <a href="{% url 'product_list' %}?gender=girl{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}#products-section"
+                                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {% if request.GET.gender == 'girl' %}bg-pink-50 text-pink-600{% else %}text-slate-700 hover:bg-pink-50 hover:text-pink-600{% endif %}">
+                                        <span class="flex items-center gap-2"><span>👧</span> دخترانه</span>
+                                    </a>
+                                    <a href="{% url 'product_list' %}?gender=boy{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}#products-section"
+                                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {% if request.GET.gender == 'boy' %}bg-orange-50 text-orange-600{% else %}text-slate-700 hover:bg-orange-50 hover:text-orange-600{% endif %}">
+                                        <span class="flex items-center gap-2"><span>👦</span> پسرانه</span>
+                                    </a>
+                                    <a href="{% url 'product_list' %}?gender=unisex{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}#products-section"
+                                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {% if request.GET.gender == 'unisex' %}bg-sky-50 text-sky-600{% else %}text-slate-700 hover:bg-sky-50 hover:text-sky-600{% endif %}">
+                                        <span class="flex items-center gap-2"><span>✨</span> اسپرت</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
                     </nav>
                 </div>
                 
@@ -97,7 +179,7 @@
                 <div class="flex items-center gap-2 sm:gap-3">
 
                     <!-- باکس جستجوی سریع در دسکتاپ -->
-                    <form action="{% url 'product_list' %}" method="get" class="hidden lg:flex items-center relative w-56 xl:w-64">
+                    <form action="{% url 'product_list' %}" method="get" class="hidden lg:flex items-center relative w-52 xl:w-64">
                         <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجوی لباس، کیف، کلاه..."
                                class="w-full text-xs bg-slate-100/80 border border-transparent focus:border-emerald-400 focus:bg-white rounded-xl py-2.5 pr-3.5 pl-9 outline-none transition">
                         <button type="submit" aria-label="جستجو" class="absolute left-3 text-slate-400 hover:text-emerald-600 transition">
@@ -377,7 +459,7 @@
         </div>
     </footer>
 
-    <!-- اسکریپت منوی کشویی، زیرشاخه‌ها و نوار جستجوی موبایل -->
+    <!-- اسکریپت منوی کشویی موبایل، منوهای کشویی دسکتاپ و جستجو -->
     <script>
         function toggleMobileSubcat(btn) {
             const group = btn.closest('.mobile-cat-group');
@@ -389,6 +471,21 @@
             list.classList.toggle('hidden');
             if (icon) {
                 icon.classList.toggle('rotate-180');
+            }
+        }
+
+        function toggleDesktopDropdown(btn) {
+            const container = btn.closest('.desktop-dropdown');
+            if (!container) return;
+            const panel = container.querySelector('.dropdown-panel');
+            if (!panel) return;
+
+            const isHidden = panel.classList.contains('hidden');
+            document.querySelectorAll('.desktop-dropdown .dropdown-panel').forEach(p => {
+                p.classList.add('hidden');
+            });
+            if (isHidden) {
+                panel.classList.remove('hidden');
             }
         }
 
@@ -428,8 +525,22 @@
                 });
             }
 
+            // بستن منوهای کشویی دسکتاپ با کلیک بیرون از آن‌ها
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.desktop-dropdown')) {
+                    document.querySelectorAll('.desktop-dropdown .dropdown-panel').forEach(p => {
+                        p.classList.add('hidden');
+                    });
+                }
+            });
+
             document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') closeDrawer();
+                if (e.key === 'Escape') {
+                    closeDrawer();
+                    document.querySelectorAll('.desktop-dropdown .dropdown-panel').forEach(p => {
+                        p.classList.add('hidden');
+                    });
+                }
             });
         });
     </script>
@@ -437,4 +548,3 @@
     {% include "support/chat_widget.html" %}
 </body>
 </html>
-
