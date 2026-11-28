@@ -3,106 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>پنل مدیریت کی‌دو مارکت</title>
+    <title>{% block title %}پیشخوان{% endblock %} | پنل مدیریت کی‌دو مارکت</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- اضافه کردن فونت آیکون‌ها برای داشبورد -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
-            theme: { extend: { fontFamily: { sans: ['Vazirmatn', 'sans-serif'] } } }
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Vazirmatn', 'sans-serif'] }
+                }
+            }
         }
     </script>
+    {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-slate-100 font-sans flex h-screen overflow-hidden">
+<body class="bg-slate-100 text-slate-800 font-sans flex h-screen overflow-hidden antialiased">
 
-    <!-- پس زمینه تاریک برای سایدبار در موبایل -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden" onclick="toggleSidebar()"></div>
+    <!-- پس‌زمینه تاریک برای سایدبار در موبایل -->
+    <div id="sidebar-overlay"
+         class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-20 hidden lg:hidden transition-opacity"
+         onclick="toggleSidebar()"></div>
 
     <!-- سایدبار مدیریت -->
-    <!-- کلاس‌های ریسپانسیو اضافه شد: در موبایل به صورت fixed می‌ماند و با translate مخفی می‌شود -->
-    <aside id="sidebar" class="fixed lg:static top-0 right-0 z-30 w-64 bg-slate-900 text-white flex flex-col h-full shrink-0 transform translate-x-full lg:translate-x-0 transition-transform duration-300">
-        <div class="h-16 flex items-center justify-between lg:justify-center px-4 lg:px-0 border-b border-slate-800">
-            <h1 class="text-xl font-bold text-emerald-400">کی‌دو مارکت <span class="text-sm text-gray-400">| پنل</span></h1>
-            <!-- دکمه بستن سایدبار در موبایل -->
-            <button class="lg:hidden text-gray-400 hover:text-white" onclick="toggleSidebar()">
-                <i class="fa-solid fa-xmark text-2xl"></i>
+    <aside id="sidebar"
+           class="fixed lg:static top-0 right-0 z-30 w-64 bg-slate-900 text-white flex flex-col h-full shrink-0 transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shadow-xl lg:shadow-none">
+
+        <!-- هدر سایدبار -->
+        <div class="h-16 flex items-center justify-between lg:justify-center px-4 border-b border-slate-800 shrink-0">
+            <a href="{% url 'dashboard_home' %}" class="text-lg font-extrabold text-emerald-400 flex items-center gap-2">
+                <span>🧸</span>
+                <span>کی‌دو مارکت</span>
+                <span class="text-xs font-medium text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">پنل</span>
+            </a>
+            <button type="button"
+                    aria-label="بستن منو"
+                    class="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                    onclick="toggleSidebar()">
+                <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
-        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
-            <a href="{% url 'dashboard_home' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 text-gray-300 hover:text-white rounded-xl font-bold transition">
-                <i class="fa-solid fa-chart-pie w-5"></i> پیشخوان
+
+        <!-- لینک‌های ناوبری -->
+        {% with url_name=request.resolver_match.url_name %}
+        <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto text-sm">
+            <a href="{% url 'dashboard_home' %}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {% if url_name == 'dashboard_home' %}bg-emerald-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                <span>پیشخوان</span>
             </a>
-            <a href="{% url 'dashboard_product_list' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 text-gray-300 hover:text-white rounded-xl font-bold transition">
-                <i class="fa-solid fa-box-open w-5"></i> مدیریت محصولات
+
+            <a href="{% url 'dashboard_product_list' %}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {% if 'product' in url_name %}bg-emerald-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-box-open w-5 text-center"></i>
+                <span>مدیریت محصولات</span>
             </a>
-            <a href="{% url 'dashboard_order_list' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 text-gray-300 hover:text-white rounded-xl font-bold transition">
-                <i class="fa-solid fa-cart-shopping w-5"></i> مدیریت سفارشات
+
+            <a href="{% url 'dashboard_order_list' %}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {% if 'order' in url_name %}bg-emerald-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-cart-shopping w-5 text-center"></i>
+                <span>مدیریت سفارشات</span>
             </a>
-            <a href="{% url 'dashboard_user_list' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 text-gray-300 hover:text-white rounded-xl font-bold transition">
-                <i class="fa-solid fa-users w-5"></i> مدیریت کاربران
+
+            <a href="{% url 'dashboard_user_list' %}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {% if 'user' in url_name %}bg-emerald-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-users w-5 text-center"></i>
+                <span>مدیریت کاربران</span>
             </a>
-            <a href="{% url 'dashboard_coupon_list' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 text-gray-300 hover:text-white rounded-xl font-bold transition">
-                <i class="fa-solid fa-ticket w-5"></i> کدهای تخفیف
+
+            <a href="{% url 'dashboard_coupon_list' %}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {% if 'coupon' in url_name %}bg-emerald-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-ticket w-5 text-center"></i>
+                <span>کدهای تخفیف</span>
             </a>
-            <a href="{% url 'dashboard_notification_list' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 text-gray-300 hover:text-white rounded-xl font-bold transition">
-                <i class="fa-solid fa-bell w-5"></i> درخواست‌های موجودی
+
+            <a href="{% url 'dashboard_notification_list' %}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {% if 'notification' in url_name %}bg-emerald-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-bell w-5 text-center"></i>
+                <span>درخواست‌های موجودی</span>
             </a>
-            <a href="{% url 'dashboard_shipping_settings' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 text-gray-300 hover:text-white rounded-xl font-bold transition">
-                <i class="fa-solid fa-truck-fast w-5"></i> تنظیمات ارسال
+
+            <a href="{% url 'dashboard_shipping_settings' %}"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold transition {% if 'shipping' in url_name %}bg-emerald-600 text-white shadow-sm{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-truck-fast w-5 text-center"></i>
+                <span>تنظیمات ارسال</span>
             </a>
         </nav>
-        <div class="p-4 border-t border-slate-800">
-            <a href="/" class="flex items-center justify-center gap-2 w-full px-4 py-2 bg-slate-800 hover:bg-slate-700 text-gray-300 rounded-lg transition text-sm">
-                <i class="fa-solid fa-store"></i> مشاهده سایت
+        {% endwith %}
+
+        <!-- فوتر سایدبار -->
+        <div class="p-3.5 border-t border-slate-800 shrink-0">
+            <a href="{% url 'product_list' %}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition text-xs sm:text-sm font-bold">
+                <i class="fa-solid fa-arrow-up-right-from-square text-emerald-400"></i>
+                <span>مشاهده فروشگاه</span>
             </a>
         </div>
     </aside>
 
     <!-- بخش محتوای اصلی -->
-    <main class="flex-1 flex flex-col h-full overflow-hidden w-full lg:w-auto">
+    <main class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
+
         <!-- هدر بالای داشبورد -->
-        <header class="h-16 bg-white shadow-sm flex items-center justify-between px-4 lg:px-8 shrink-0">
-            <div class="flex items-center gap-3">
-                <!-- دکمه همبرگری برای باز کردن سایدبار در موبایل -->
-                <button class="lg:hidden text-slate-600 hover:text-blue-600 focus:outline-none" onclick="toggleSidebar()">
-                    <i class="fa-solid fa-bars text-2xl"></i>
+        <header class="h-16 bg-white border-b border-slate-200/80 shadow-xs flex items-center justify-between px-4 lg:px-8 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button"
+                        aria-label="باز کردن منو"
+                        class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 flex items-center justify-center focus:outline-none transition shrink-0"
+                        onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars text-lg"></i>
                 </button>
-                <div class="text-slate-800 font-bold hidden sm:block">
-                    امروز: <span id="current-date" class="text-blue-600"></span>
+
+                <div class="text-xs sm:text-sm text-slate-700 font-bold truncate">
+                    امروز: <span id="current-date" class="text-emerald-600"></span>
                 </div>
             </div>
-            <div class="flex items-center gap-4">
-                <span class="text-sm font-bold text-slate-600">مدیر: {{ request.user.username }}</span>
-                <a href="{% url 'accounts:logout' %}" class="text-red-500 hover:text-red-700 transition">
-                    <i class="fa-solid fa-power-off text-lg"></i>
+
+            <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl">
+                    <i class="fa-regular fa-user text-slate-500 text-xs"></i>
+                    <span class="text-xs sm:text-sm font-bold text-slate-700 max-w-[110px] sm:max-w-none truncate">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </span>
+                </div>
+                <a href="{% url 'accounts:logout' %}"
+                   title="خروج از حساب"
+                   aria-label="خروج از حساب"
+                   class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-power-off text-sm"></i>
                 </a>
             </div>
         </header>
 
         <!-- کانتینر صفحات داخلی -->
-        <!-- پدینگ در موبایل کمتر شد (p-4 به جای p-8) تا محتوا بهتر جا شود -->
         <div class="flex-1 overflow-y-auto p-4 lg:p-8">
+            {% if messages %}
+                <div class="space-y-2.5 mb-5">
+                    {% for message in messages %}
+                        <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold border
+                            {% if message.tags == 'success' %}bg-emerald-50 text-emerald-800 border-emerald-200
+                            {% elif message.tags == 'error' or message.tags == 'danger' %}bg-red-50 text-red-800 border-red-200
+                            {% elif message.tags == 'warning' %}bg-amber-50 text-amber-800 border-amber-200
+                            {% else %}bg-blue-50 text-blue-800 border-blue-200{% endif %}">
+                            <span>{{ message }}</span>
+                            <button type="button" onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
             {% block dashboard_content %}
             {% endblock %}
         </div>
     </main>
 
     <script>
-        // اسکریپت نمایش تاریخ شمسی
         document.getElementById('current-date').innerText = new Date().toLocaleDateString('fa-IR');
 
-        // اسکریپت باز و بسته کردن سایدبار در موبایل
-        function toggleSidebar() {
+        function isSidebarOpen() {
+            const sidebar = document.getElementById('sidebar');
+            return sidebar && !sidebar.classList.contains('translate-x-full');
+        }
+
+        function setSidebarState(open) {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
-            
-            // جابجایی سایدبار (ورود و خروج)
-            sidebar.classList.toggle('translate-x-full');
-            
-            // نمایش یا عدم نمایش پس‌زمینه تاریک
-            overlay.classList.toggle('hidden');
+            if (!sidebar || !overlay) return;
+
+            if (open) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
         }
+
+        function toggleSidebar() {
+            setSidebarState(!isSidebarOpen());
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && isSidebarOpen() && window.innerWidth < 1024) {
+                setSidebarState(false);
+            }
+        });
     </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
