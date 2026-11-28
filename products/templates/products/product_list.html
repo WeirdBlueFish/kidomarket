@@ -1,24 +1,24 @@
 {% extends "products/base.html" %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
     
     <!-- هدر صفحه و فیلترهای سریع -->
-    <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 sm:mb-8">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">فروشگاه کی‌دو مارکت</h1>
-            <p class="text-sm text-gray-500 mt-1 font-bold">جدیدترین لباس‌های بچگانه با بهترین کیفیت</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-800">فروشگاه کی‌دو مارکت</h1>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1 font-bold">جدیدترین لباس‌های بچگانه با بهترین کیفیت</p>
         </div>
         
         <!-- دکمه‌های فیلتر جنسیت -->
-        <div class="flex bg-slate-100 p-1 rounded-xl">
-            <a href="{% url 'product_list' %}" class="px-5 py-2 rounded-lg text-sm font-bold transition {% if not request.GET.gender %}bg-white shadow-sm text-slate-800{% else %}text-slate-500 hover:text-slate-800{% endif %}">
+        <div class="flex w-full sm:w-auto bg-slate-100 p-1 rounded-xl">
+            <a href="{% url 'product_list' %}" class="flex-1 sm:flex-initial text-center px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition {% if not request.GET.gender %}bg-white shadow-sm text-slate-800{% else %}text-slate-500 hover:text-slate-800{% endif %}">
                 همه
             </a>
-            <a href="?gender=girl" class="px-5 py-2 rounded-lg text-sm font-bold transition {% if request.GET.gender == 'girl' %}bg-pink-500 text-white shadow-sm{% else %}text-slate-500 hover:text-pink-500{% endif %}">
+            <a href="?gender=girl" class="flex-1 sm:flex-initial text-center px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition {% if request.GET.gender == 'girl' %}bg-pink-500 text-white shadow-sm{% else %}text-slate-500 hover:text-pink-500{% endif %}">
                 دخترانه
             </a>
-            <a href="?gender=boy" class="px-5 py-2 rounded-lg text-sm font-bold transition {% if request.GET.gender == 'boy' %}bg-orange-500 text-white shadow-sm{% else %}text-slate-500 hover:text-orange-500{% endif %}">
+            <a href="?gender=boy" class="flex-1 sm:flex-initial text-center px-3.5 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition {% if request.GET.gender == 'boy' %}bg-orange-500 text-white shadow-sm{% else %}text-slate-500 hover:text-orange-500{% endif %}">
                 پسرانه
             </a>
         </div>
@@ -26,14 +26,14 @@
 
     <!-- نوار فیلتر هوشمند تک‌کلیکی بر اساس فرزندان کاربر -->
     {% if user.is_authenticated and user_children %}
-        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 sm:p-4 mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-bold text-slate-700 ml-2">
+                <span class="text-xs sm:text-sm font-bold text-slate-700 ml-1">
                     <i class="fa-solid fa-wand-magic-sparkles text-blue-500 ml-1"></i> خرید هوشمند برای:
                 </span>
                 {% for child in user_children %}
                     <a href="?child={{ child.id }}"
-                       class="px-4 py-1.5 rounded-xl text-sm font-bold transition border
+                       class="px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition border
                        {% if selected_child and selected_child.id == child.id %}
                            bg-blue-600 text-white border-blue-600 shadow-sm
                        {% else %}
@@ -52,64 +52,63 @@
         </div>
     {% endif %}
     
-    <!-- گرید کارت‌های محصول -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+    <!-- گرید کارت‌های محصول (حداقل ۲ ستون در موبایل) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-10 sm:mb-12">
         {% for product in products %}
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col group">
             
             <!-- تصویر محصول -->
-            <!-- اگر url صفحه جزئیات شما نام دیگری دارد، product_detail را تغییر دهید -->
             <a href="{% url 'product_detail' product.id %}" class="relative aspect-[4/5] block overflow-hidden bg-slate-50">
-                <!-- در بخش کارت‌های محصول جایگزین کنید -->
                 {% if product.images.first %}
                     <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
                 {% elif product.image %}
                     <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
                 {% else %}
                     <div class="w-full h-full flex items-center justify-center text-slate-300">
-                        <i class="fa-solid fa-image text-5xl"></i>
+                        <i class="fa-solid fa-image text-4xl sm:text-5xl"></i>
                     </div>
                 {% endif %}
                 
                 <!-- نشانگرهای شناور (Badge) -->
-                <div class="absolute top-3 right-3 flex flex-col gap-2">
+                <div class="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1.5">
                     {% if product.gender == 'girl' %}
-                        <span class="bg-pink-100 text-pink-600 px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm border border-pink-200">دخترانه</span>
+                        <span class="bg-pink-100 text-pink-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-pink-200">دخترانه</span>
                     {% elif product.gender == 'boy' %}
-                        <span class="bg-orange-100 text-orange-600 px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm border border-orange-200">پسرانه</span>
+                        <span class="bg-orange-100 text-orange-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-orange-200">پسرانه</span>
                     {% endif %}
                 </div>
-                <div class="absolute top-3 left-3">
-                    <span class="bg-white/90 backdrop-blur text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm">
+                <div class="absolute top-2 left-2 sm:top-3 sm:left-3">
+                    <span class="bg-white/90 backdrop-blur text-slate-700 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm">
                         {{ product.min_age }} تا {{ product.max_age }} سال
                     </span>
                 </div>
             </a>
             
             <!-- اطلاعات محصول -->
-            <div class="p-4 flex flex-col flex-1">
+            <div class="p-3 sm:p-4 flex flex-col flex-1">
                 <a href="{% url 'product_detail' product.id %}">
-                    <h3 class="text-lg font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-blue-600 transition">{{ product.name }}</h3>
+                    <h3 class="text-sm sm:text-lg font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-blue-600 transition">{{ product.name }}</h3>
                 </a>
-                <!-- توضیحات کوتاه شده در دو خط -->
-                <p class="text-xs text-gray-500 line-clamp-2 mb-4 leading-relaxed">{{ product.description }}</p>
+                <!-- توضیحات کوتاه شده در موبایل مخفی و در دسکتاپ نمایش داده می‌شود تا کارت‌ها جمع‌وجور بمانند -->
+                <p class="hidden sm:block text-xs text-gray-500 line-clamp-2 mb-4 leading-relaxed">{{ product.description }}</p>
                 
-                <div class="mt-auto">
-                    <div class="flex items-center justify-between mb-4">
-                        <span class="text-sm font-bold text-gray-400">قیمت:</span>
-                        <span class="text-lg font-bold text-emerald-600">{{ product.price }} <span class="text-xs text-gray-400 font-normal">تومان</span></span>
+                <div class="mt-auto pt-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 mb-3 sm:mb-4">
+                        <span class="text-xs sm:text-sm font-bold text-gray-400">قیمت:</span>
+                        <span class="text-sm sm:text-lg font-bold text-emerald-600">{{ product.price }} <span class="text-[10px] sm:text-xs text-gray-400 font-normal">تومان</span></span>
                     </div>
                     
-                    <!-- دکمه خرید (ارسال به صفحه جزئیات برای انتخاب تعداد و سایز) -->
-                    <a href="{% url 'product_detail' product.id %}" class="w-full flex items-center justify-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white font-bold py-2.5 rounded-xl transition">
-                        <i class="fa-solid fa-bag-shopping"></i> مشاهده و خرید
+                    <!-- دکمه خرید -->
+                    <a href="{% url 'product_detail' product.id %}" class="w-full flex items-center justify-center gap-1.5 sm:gap-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white font-bold py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm transition">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span>مشاهده و خرید</span>
                     </a>
                 </div>
             </div>
             
         </div>
         {% empty %}
-        <!-- حالت خالی (وقتی محصولی یافت نشد) -->
+        <!-- حالت خالی -->
         <div class="col-span-full py-16 text-center text-gray-500 bg-slate-50 rounded-3xl border-2 border-dashed border-gray-200">
             <i class="fa-solid fa-box-open text-5xl mb-4 text-gray-300"></i>
             <p class="font-bold text-lg text-slate-600">محصولی در این دسته‌بندی یافت نشد.</p>
