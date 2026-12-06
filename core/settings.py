@@ -11,9 +11,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # در سرور متغیر محیطی PRODUCTION=True را ست کن؛ در لوکال False یا تعریف‌نشده بماند
 IS_PRODUCTION = os.environ.get('PRODUCTION', '').lower() in ('true', '1', 'yes')
 
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY',
-    'django-insecure-zva==05-eht3ou%gsshe&-l#8w#e09o-l!+pfhdd%7-(419f_*'
+SECRET_KEY = (
+    os.environ.get('DJANGO_SECRET_KEY')
+    or os.environ.get('SECRET_KEY')
+    or 'django-insecure-zva==05-eht3ou%gsshe&-l#8w#e09o-l!+pfhdd%7-(419f_*'
 )
 
 DEBUG = not IS_PRODUCTION
@@ -31,10 +32,19 @@ if IS_PRODUCTION:
     CSRF_TRUSTED_ORIGINS = [
         'https://kidomarket.ir',
         'https://www.kidomarket.ir',
-        'http://kidomarket.ir',
-        'http://www.kidomarket.ir',
-        'http://213.176.28.123',
     ]
+    extra_origins = os.environ.get('EXTRA_CSRF_TRUSTED_ORIGINS', '')
+    if extra_origins:
+        CSRF_TRUSTED_ORIGINS.extend([o.strip() for o in extra_origins.split(',') if o.strip()])
+
+    # تنظیمات امنیتی HTTPS و کوکی‌ها برای پروداکشن
+    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '3600'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 else:
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
