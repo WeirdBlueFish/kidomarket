@@ -1,9 +1,11 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}کیدو مارکت | فروشگاه تخصصی لباس کودک و نوجوان{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
     
     <!-- فونت وزیرمتن -->
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
@@ -56,15 +58,15 @@
                     </button>
 
                     <!-- لوگو -->
-                    <a href="{% url 'product_list' %}" class="flex items-center gap-2 group whitespace-nowrap">
-                        <span class="w-9 h-9 md:w-11 md:h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-xl md:text-2xl shadow-sm group-hover:rotate-6 transition-transform">
-                            🧸
-                        </span>
-                        <div class="flex flex-col">
-                            <span class="text-base sm:text-lg md:text-xl font-extrabold text-slate-800 tracking-tight leading-none">
+                    <a href="{% url 'product_list' %}" class="flex items-center gap-2.5 group whitespace-nowrap shrink-0">
+                        <img src="{% static 'images/logo.png' %}"
+                             alt="KidoMarket | کیدو مارکت"
+                             class="h-11 md:h-14 w-auto object-contain group-hover:scale-105 transition-transform">
+                        <div class="hidden sm:flex flex-col">
+                            <span class="text-sm md:text-base font-extrabold text-slate-800 leading-tight">
                                 کیدو <span class="text-emerald-500">مارکت</span>
                             </span>
-                            <span class="hidden sm:block text-[10px] text-slate-400 font-medium mt-1">پوشاک و اکسسوری کودک</span>
+                            <span class="text-[10px] text-slate-400 font-medium">پوشاک و اکسسوری کودک</span>
                         </div>
                     </a>
                     
@@ -253,9 +255,13 @@
         <div class="p-4 overflow-y-auto">
             <!-- هدر منوی کشویی -->
             <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-100">
-                <div class="flex items-center gap-2 font-extrabold text-slate-800 text-base">
-                    <span class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg">🧸</span>
-                    <span>کیدو <span class="text-emerald-500">مارکت</span></span>
+                <div class="flex items-center gap-2.5">
+                    <img src="{% static 'images/logo.png' %}"
+                         alt="KidoMarket"
+                         class="h-10 w-auto object-contain">
+                    <span class="font-extrabold text-slate-800 text-sm">
+                        کیدو <span class="text-emerald-500">مارکت</span>
+                    </span>
                 </div>
                 <button type="button" id="mobile-menu-close" aria-label="بستن منو"
                         class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-500 flex items-center justify-center transition">
@@ -396,9 +402,13 @@
                 
                 <!-- معرفی برند -->
                 <div class="sm:col-span-2 lg:col-span-1">
-                    <a href="{% url 'product_list' %}" class="flex items-center gap-2 mb-3">
-                        <span class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xl">🧸</span>
-                        <span class="text-lg font-extrabold text-slate-800">کیدو <span class="text-emerald-500">مارکت</span></span>
+                    <a href="{% url 'product_list' %}" class="inline-flex items-center gap-2.5 mb-3 group">
+                        <img src="{% static 'images/logo.png' %}"
+                             alt="KidoMarket | کیدو مارکت"
+                             class="h-12 w-auto object-contain group-hover:scale-105 transition-transform">
+                        <span class="text-base font-extrabold text-slate-800">
+                            کیدو <span class="text-emerald-500">مارکت</span>
+                        </span>
                     </a>
                     <p class="text-xs text-slate-500 leading-relaxed mb-4">
                         فروشگاه تخصصی پوشاک و اکسسوری کودک و نوجوان (۱ تا ۱۶ سال) با سیستم هوشمند پیشنهاد سایز بر اساس قد، سن و جثه فرزند شما.
