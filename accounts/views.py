@@ -1,34 +1,35 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.auth import login, logout
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+import jdatetime
+
 from orders.models import Order
 from .models import UserProfile, Child
-import jdatetime 
-# Create your views here.
+from .forms import CustomUserCreationForm, CustomAuthenticationForm
+
 
 def register_view(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
             return redirect('product_list')
-
     else:
-        form = UserCreationForm()
+        form = CustomUserCreationForm()
     return render(request, 'accounts/register.html', {'form': form})
 
 
 def login_view(request):
     if request.method == 'POST':
-        form = AuthenticationForm(request, data=request.POST)
+        form = CustomAuthenticationForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
             return redirect('product_list')
     else:
-        form = AuthenticationForm()
+        form = CustomAuthenticationForm()
     return render(request, 'accounts/login.html', {'form': form})
 
 
@@ -36,22 +37,25 @@ def logout_view(request):
     logout(request)
     return redirect('product_list')
 
+
 @login_required
 def profile_view(request):
     profile, created = UserProfile.objects.get_or_create(user=request.user)
-    
+
     if request.method == 'POST':
         # ذخیره اطلاعات پیش‌فرض جنگو
         request.user.first_name = request.POST.get('first_name', '')
         request.user.last_name = request.POST.get('last_name', '')
         request.user.save()
-        
+
         # ذخیره اطلاعات اختصاصی پروفایل
         profile.phone = request.POST.get('phone', '')
         profile.address = request.POST.get('address', '')
         profile.save()
+
+        messages.success(request, 'اطلاعات پروفایل با موفقیت ذخیره شد.')
         return redirect('accounts:profile')
-        
+
     return render(request, 'accounts/profile.html', {'profile': profile})
 
 @login_required
