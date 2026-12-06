@@ -8,23 +8,33 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# تشخیص خودکار محیط اجرا (روی رندر True و روی سیستم شما False است)
-IS_RENDER = 'RENDER' in os.environ
+# در سرور متغیر محیطی PRODUCTION=True را ست کن؛ در لوکال False یا تعریف‌نشده بماند
+IS_PRODUCTION = os.environ.get('PRODUCTION', '').lower() in ('true', '1', 'yes')
 
 SECRET_KEY = os.environ.get(
     'SECRET_KEY',
     'django-insecure-zva==05-eht3ou%gsshe&-l#8w#e09o-l!+pfhdd%7-(419f_*'
 )
 
-# در لوکال True (نمایش ارورها) و در رندر False
-DEBUG = not IS_RENDER
+DEBUG = not IS_PRODUCTION
 
-if IS_RENDER:
-    ALLOWED_HOSTS = ['kidomarket.onrender.com']
-    RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
-    if RENDER_EXTERNAL_HOSTNAME:
-        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
-    CSRF_TRUSTED_ORIGINS = ['https://kidomarket.onrender.com']
+if IS_PRODUCTION:
+    ALLOWED_HOSTS = [
+        'kidomarket.ir',
+        'www.kidomarket.ir',
+        '213.176.28.123',
+    ]
+    extra_hosts = os.environ.get('EXTRA_ALLOWED_HOSTS', '')
+    if extra_hosts:
+        ALLOWED_HOSTS.extend([h.strip() for h in extra_hosts.split(',') if h.strip()])
+
+    CSRF_TRUSTED_ORIGINS = [
+        'https://kidomarket.ir',
+        'https://www.kidomarket.ir',
+        'http://kidomarket.ir',
+        'http://www.kidomarket.ir',
+        'http://213.176.28.123',
+    ]
 else:
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
@@ -52,7 +62,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # منتقل شد به زیر SecurityMiddleware
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -84,7 +94,6 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 
 # Database
-# در لوکال به صورت خودکار SQLite و در رندر PostgreSQL را انتخاب می‌کند
 DATABASES = {
     'default': dj_database_url.config(
         default='sqlite:///' + str(BASE_DIR / 'db.sqlite3'),
@@ -111,7 +120,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fa'
 
 TIME_ZONE = 'Asia/Tehran'
 
@@ -121,19 +130,30 @@ USE_TZ = True
 
 
 # Static & Media files
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-if IS_RENDER:
+USE_CLOUDINARY = bool(os.environ.get('CLOUDINARY_URL'))
+
+if IS_PRODUCTION and USE_CLOUDINARY:
     CLOUDINARY_STORAGE = {
         'CLOUDINARY_URL': os.environ.get('CLOUDINARY_URL')
     }
     STORAGES = {
         "default": {
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+elif IS_PRODUCTION:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
         },
         "staticfiles": {
             "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
@@ -153,7 +173,7 @@ else:
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# نمایش خطاهای ۵۰۰ در لاگ Render
+# نمایش خطاهای ۵۰۰ در لاگ سرور
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -174,4 +194,4 @@ LOGGING = {
 TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '9158960299:AAHJHgTrc_vkt6PqhS4dN1P3NkWINICb23M')
 TELEGRAM_ADMIN_CHAT_ID = os.environ.get('TELEGRAM_ADMIN_CHAT_ID', '1471221853')
 TELEGRAM_CHANNEL_ID = os.environ.get('TELEGRAM_CHANNEL_ID', '@KidoMarkett')
-SITE_URL = os.environ.get('SITE_URL', 'https://kidomarket.onrender.com')
+SITE_URL = os.environ.get('SITE_URL', 'https://kidomarket.ir')
