@@ -46,7 +46,7 @@
     <!-- نوار ناوبری اصلی سایت -->
     <header class="bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 md:h-20 gap-3">
+            <div class="flex justify-between items-center h-20 md:h-24 gap-3">
                 
                 <!-- بخش راست: دکمه منوی موبایل، لوگو و منوی دسکتاپ -->
                 <div class="flex items-center gap-2.5 md:gap-6">
@@ -58,10 +58,13 @@
                     </button>
 
                     <!-- لوگو -->
-                    <a href="{% url 'product_list' %}" class="flex items-center group whitespace-nowrap shrink-0">
+                    <a href="{% url 'product_list' %}" class="flex items-center group whitespace-nowrap shrink-0 py-1">
                         <img src="{% static 'images/logo.png' %}"
                              alt="KidoMarket | کیدو مارکت"
-                             class="h-11 sm:h-12 md:h-14 w-auto object-contain group-hover:scale-105 transition-transform">
+                             width="800"
+                             height="800"
+                             style="image-rendering: -webkit-optimize-contrast;"
+                             class="h-14 sm:h-16 md:h-20 w-auto object-contain group-hover:scale-105 transition-transform">
                     </a>
                     
                     <!-- منوی دسکتاپ: همه محصولات + دسته‌بندی (کشویی) + فیلتر جنسیت (کشویی) -->
@@ -252,7 +255,10 @@
                 <a href="{% url 'product_list' %}" class="flex items-center">
                     <img src="{% static 'images/logo.png' %}"
                          alt="KidoMarket"
-                         class="h-10 w-auto object-contain">
+                         width="800"
+                         height="800"
+                         style="image-rendering: -webkit-optimize-contrast;"
+                         class="h-14 w-auto object-contain">
                 </a>
                 <button type="button" id="mobile-menu-close" aria-label="بستن منو"
                         class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-500 flex items-center justify-center transition">
@@ -396,7 +402,10 @@
                     <a href="{% url 'product_list' %}" class="inline-flex items-center mb-3 group">
                         <img src="{% static 'images/logo.png' %}"
                              alt="KidoMarket | کیدو مارکت"
-                             class="h-14 w-auto object-contain group-hover:scale-105 transition-transform">
+                             width="800"
+                             height="800"
+                             style="image-rendering: -webkit-optimize-contrast;"
+                             class="h-20 w-auto object-contain group-hover:scale-105 transition-transform">
                     </a>
                     <p class="text-xs text-slate-500 leading-relaxed mb-4">
                         فروشگاه تخصصی پوشاک و اکسسوری کودک و نوجوان (۱ تا ۱۶ سال) با سیستم هوشمند پیشنهاد سایز بر اساس قد، سن و جثه فرزند شما.
