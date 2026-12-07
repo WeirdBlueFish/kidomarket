@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from .models import OrderItem, Order
 from .forms import OrderCreateForm
 from cart.cart import Cart
-
+from django.shortcuts import redirect
 
 def order_create(request):
     cart = Cart(request)
@@ -16,7 +16,6 @@ def order_create(request):
             if request.user.is_authenticated:
                 order.user = request.user
 
-           
             if cart.coupon:
                 order.coupon = cart.coupon
                 order.discount = cart.coupon.discount
@@ -32,12 +31,12 @@ def order_create(request):
                     product=item['product'],
                     price=item['price'],
                     quantity=item['quantity'],
-                    product_size=item['size']
+                    product_size=item['size'],
                 )
 
             cart.clear()
 
-            return render(request, 'orders/order_created.html', {'order': order})
+            return redirect("payment_process", order_id=order.id)
     else:
         initial_data = {}
         if request.user.is_authenticated:
