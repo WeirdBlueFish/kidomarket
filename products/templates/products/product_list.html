@@ -3,53 +3,44 @@
 {% block content %}
 <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
 
-    <!-- ۱. بنر هیرو (فقط زمانی که فیلتر یا جستجوی خاصی فعال نباشد) -->
+    <!-- ۱. بنر کشیده سبک فیدیبو (جایگزین متن بلند تیتر) -->
     {% if not request.GET.gender and not request.GET.q and not request.GET.category and not selected_child %}
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-600 via-teal-500 to-sky-500 text-white p-5 sm:p-8 md:p-9 mb-5 sm:mb-6 shadow-md">
-        <div class="absolute -top-12 -left-12 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
-        <div class="absolute -bottom-16 right-10 w-56 h-56 rounded-full bg-amber-300/15 blur-2xl pointer-events-none"></div>
+    <section class="mb-5 sm:mb-7">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-600 via-teal-500 to-sky-500 shadow-md border border-emerald-500/20">
+            <div class="absolute -top-14 -left-14 w-48 h-48 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 right-12 w-60 h-60 rounded-full bg-amber-300/15 blur-2xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div class="max-w-xl">
-                <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm text-white text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full mb-2.5">
-                    <span>✨</span> کالکشن جدید پوشاک و اکسسوری ۱ تا ۱۶ سال
-                </span>
-                <h1 class="text-xl sm:text-3xl md:text-4xl font-extrabold leading-snug mb-2">
-                    انتخاب لباس، جوراب، کیف و کلاه؛ دقیق به اندازه قد و لبخند او!
-                </h1>
-                <p class="text-xs sm:text-sm text-emerald-50 leading-relaxed mb-4">
-                    با ثبت قد، سن و فرم اندام فرزندتان، دقیق‌ترین سایز را پیشنهاد می‌دهیم.
-                </p>
-                <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-6 sm:px-8 sm:py-8">
+                <div class="flex items-center gap-4 text-center sm:text-right flex-col sm:flex-row">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-sm">
+                        🧸
+                    </div>
+                    <div>
+                        <span class="inline-block bg-white/20 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">
+                            کالکشن جدید ۱ تا ۱۶ سال
+                        </span>
+                        <p class="text-sm sm:text-lg font-extrabold text-white leading-snug">
+                            پیشنهاد هوشمند سایز و هدیه ۱۵٪ تولد در کیدو مارکت
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
                     <a href="#products-section"
-                       class="bg-white text-emerald-700 hover:bg-emerald-50 font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-bag-shopping"></i>
-                        <span>مشاهده محصولات</span>
+                       class="bg-white text-emerald-700 hover:bg-emerald-50 font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-sm transition">
+                        مشاهده کالکشن ←
                     </a>
                     {% if user.is_authenticated %}
                         <a href="{% url 'accounts:profile' %}"
-                           class="bg-slate-900/25 hover:bg-slate-900/35 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition flex items-center gap-2">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>مدیریت سایز فرزندان</span>
+                           class="bg-slate-900/25 hover:bg-slate-900/35 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+                            سایز فرزندان
                         </a>
                     {% else %}
                         <a href="{% url 'accounts:login' %}"
-                           class="bg-slate-900/25 hover:bg-slate-900/35 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition flex items-center gap-2">
-                            <i class="fa-solid fa-gift"></i>
-                            <span>دریافت ۱۵٪ تخفیف تولد</span>
+                           class="bg-slate-900/25 hover:bg-slate-900/35 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+                            ثبت‌نام
                         </a>
                     {% endif %}
-                </div>
-            </div>
-
-            <div class="hidden md:flex items-center gap-3 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 shrink-0">
-                <div class="w-14 h-14 rounded-2xl bg-white text-3xl flex items-center justify-center shadow-sm">
-                    🧸
-                </div>
-                <div class="text-right">
-                    <div class="text-xs text-emerald-100 font-medium">پشتیبانی و مشاوره سایز</div>
-                    <div class="font-extrabold text-sm mt-0.5">پاسخگویی آنلاین و سریع</div>
-                    <div class="text-[11px] text-white/85 mt-1">ارسال سریع به سراسر کشور</div>
                 </div>
             </div>
         </div>
@@ -229,12 +220,12 @@
             {% endfor %}
         </div>
     </div>
-    
+
     <!-- ۴. گرید کارت‌های محصول -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8 sm:mb-10">
         {% for product in products %}
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col group">
-            
+
             <a href="{% url 'product_detail' product.id %}" class="relative aspect-[4/5] block overflow-hidden bg-slate-50">
                 {% if product.images.first %}
                     <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
@@ -245,7 +236,7 @@
                         <i class="fa-solid fa-image text-4xl sm:text-5xl"></i>
                     </div>
                 {% endif %}
-                
+
                 <div class="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1.5">
                     {% if product.gender == 'girl' %}
                         <span class="bg-pink-100/95 text-pink-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-pink-200">دخترانه</span>
@@ -262,26 +253,26 @@
                     </span>
                 </div>
             </a>
-            
+
             <div class="p-3 sm:p-4 flex flex-col flex-1">
                 <a href="{% url 'product_detail' product.id %}">
                     <h3 class="text-sm sm:text-base font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-emerald-600 transition">{{ product.name }}</h3>
                 </a>
                 <p class="hidden sm:block text-xs text-gray-500 line-clamp-2 mb-3 leading-relaxed">{{ product.description }}</p>
-                
+
                 <div class="mt-auto pt-2 border-t border-gray-50">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 mb-2.5 sm:mb-3">
                         <span class="text-[11px] sm:text-xs font-bold text-gray-400">قیمت:</span>
                         <span class="text-sm sm:text-base font-extrabold text-emerald-600">{{ product.price }} <span class="text-[10px] sm:text-xs text-gray-400 font-normal">تومان</span></span>
                     </div>
-                    
+
                     <a href="{% url 'product_detail' product.id %}" class="w-full flex items-center justify-center gap-1.5 sm:gap-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white font-bold py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm transition">
                         <i class="fa-solid fa-bag-shopping"></i>
                         <span>مشاهده و انتخاب سایز</span>
                     </a>
                 </div>
             </div>
-            
+
         </div>
         {% empty %}
         <div class="col-span-full py-14 text-center text-gray-500 bg-white rounded-3xl border-2 border-dashed border-gray-200">
