@@ -1,20 +1,51 @@
 {% extends "products/base.html" %}
 
 {% block content %}
-<div class="max-w-xl mx-auto mt-16 mb-24 bg-white p-10 md:p-12 rounded-2xl shadow-sm border border-gray-100 text-center">
-    
+<div class="max-w-xl mx-auto mt-16 mb-24 bg-white p-10 md:p-12 rounded-2xl shadow-sm border border-amber-900/10 text-center">
+
     {% if success %}
-        <span class="text-7xl block mb-6 drop-shadow-sm">✅</span>
-        <h2 class="text-3xl font-bold text-emerald-600 mb-4">پرداخت با موفقیت انجام شد!</h2>
-        <p class="text-gray-500 text-lg mb-8 leading-relaxed">سفارش شما تایید شد و به زودی ارسال می‌گردد.</p>
+        <span class="text-6xl block mb-5">✅</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-emerald-600 mb-3">پرداخت با موفقیت انجام شد!</h2>
+        <p class="text-stone-600 text-base sm:text-lg mb-6 leading-relaxed">
+            {{ message|default:"سفارش شما تایید شد و به زودی ارسال می‌گردد." }}
+        </p>
+
+        {% if order or track_id or ref_number %}
+            <div class="bg-amber-50/60 border border-amber-900/10 rounded-xl p-4 mb-8 text-sm text-stone-700 space-y-2">
+                {% if order %}
+                    <div><strong>شماره سفارش:</strong> #{{ order.id }}</div>
+                {% endif %}
+                {% if track_id %}
+                    <div><strong>کد پیگیری زیبال:</strong> {{ track_id }}</div>
+                {% endif %}
+                {% if ref_number %}
+                    <div><strong>شماره مرجع بانکی:</strong> {{ ref_number }}</div>
+                {% endif %}
+            </div>
+        {% endif %}
     {% else %}
-        <span class="text-7xl block mb-6 drop-shadow-sm">❌</span>
-        <h2 class="text-3xl font-bold text-red-500 mb-4">پرداخت ناموفق بود!</h2>
-        <p class="text-gray-500 text-lg mb-8 leading-relaxed">تراکنش لغو شد. سفارش شما در سیستم ثبت شده اما نیازمند پرداخت است.</p>
+        <span class="text-6xl block mb-5">❌</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-red-500 mb-3">پرداخت ناموفق بود!</h2>
+        <p class="text-stone-600 text-base sm:text-lg mb-6 leading-relaxed">
+            {{ message|default:"تراکنش لغو شد. سفارش شما در سیستم ثبت شده اما نیازمند پرداخت است." }}
+        </p>
+
+        {% if track_id %}
+            <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 mb-8 text-sm text-stone-600">
+                <strong>کد پیگیری زیبال:</strong> {{ track_id }}
+            </div>
+        {% endif %}
     {% endif %}
-    
-    <a href="{% url 'product_list' %}" class="inline-block bg-blue-500 hover:bg-blue-600 text-white font-bold py-3.5 px-8 rounded-xl transition duration-300 shadow-sm">
-        بازگشت به فروشگاه
-    </a>
+
+    <div class="flex flex-wrap justify-center gap-3">
+        {% if not success and order %}
+            <a href="{% url 'payment_process' order.id %}" class="inline-block bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-6 rounded-xl transition duration-300 shadow-sm">
+                تلاش مجدد برای پرداخت
+            </a>
+        {% endif %}
+        <a href="{% url 'product_list' %}" class="inline-block bg-stone-800 hover:bg-stone-900 text-white font-bold py-3.5 px-8 rounded-xl transition duration-300 shadow-sm">
+            بازگشت به فروشگاه
+        </a>
+    </div>
 </div>
 {% endblock %}

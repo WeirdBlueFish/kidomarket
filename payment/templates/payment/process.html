@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>درگاه پرداخت</title>
-    
-    <!-- فونت و Tailwind CSS -->
+    <title>انتقال به درگاه پرداخت | کیدومارکت</title>
+
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -18,23 +17,29 @@
         }
     </script>
 </head>
-<body class="bg-slate-100 font-sans flex items-center justify-center min-h-screen px-4">
+<body class="bg-amber-50/60 font-sans flex items-center justify-center min-h-screen px-4">
 
-    <div class="bg-white w-full max-w-md p-8 md:p-10 rounded-2xl border-t-8 border-blue-600 shadow-xl text-center">
-        <h2 class="text-2xl font-bold text-slate-800 mb-2">درگاه پرداخت شبیه‌سازی‌شده</h2>
-        <p class="text-gray-500 mb-6">فروشگاه لباس کودک 🧸</p>
-        
-        <div class="bg-slate-50 border border-gray-100 rounded-xl p-5 mb-6">
-            <span class="text-gray-500 block mb-2">مبلغ پرداختی:</span>
-            <strong class="text-2xl text-slate-800">{{ total_price }} تومان</strong>
+    <div class="bg-white w-full max-w-md p-8 md:p-10 rounded-2xl border-t-8 border-amber-500 shadow-xl text-center">
+        <h2 class="text-2xl font-bold text-stone-800 mb-2">پرداخت آنلاین سفارش #{{ order.id }}</h2>
+        <p class="text-stone-500 mb-6">فروشگاه پوشاک کودک کیدومارکت</p>
+
+        {% if error %}
+            <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-4 mb-6 text-right">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <div class="bg-amber-50/70 border border-amber-900/10 rounded-xl p-5 mb-6">
+            <span class="text-stone-500 block mb-2">مبلغ قابل پرداخت:</span>
+            <strong class="text-2xl text-stone-900">{{ total_price }} تومان</strong>
         </div>
-        
+
         <form method="post" class="flex flex-col sm:flex-row gap-3">
             {% csrf_token %}
-            <button type="submit" name="pay" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 px-4 rounded-xl transition duration-300 shadow-sm">
-                پرداخت موفق
+            <button type="submit" name="pay" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-4 rounded-xl transition duration-300 shadow-sm">
+                ورود به درگاه زیبال
             </button>
-            <button type="submit" name="cancel" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3.5 px-4 rounded-xl transition duration-300 shadow-sm">
+            <button type="submit" name="cancel" class="flex-1 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold py-3.5 px-4 rounded-xl transition duration-300">
                 انصراف
             </button>
         </form>
