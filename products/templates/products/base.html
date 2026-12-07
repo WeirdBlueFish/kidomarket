@@ -66,24 +66,27 @@
             pointer-events: none;
         }
 
-        /* پالت رنگی کرم-هلویی لطیف و آبی آسمانی پاستلی */
+        /* پالت رنگی جون‌دار و شیک: کرم گرمِ غنی + سرمه‌ای-نفتی شیک در هدر و فوتر */
         .kido-page-bg {
-            background: radial-gradient(circle at top right, rgba(251, 146, 60, 0.06), transparent 44%),
-                        radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.07), transparent 46%),
-                        #fcf9f5;
+            background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.13), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.12), transparent 48%),
+                        #f6efe4;
         }
 
         .kido-header-surface {
-            background: linear-gradient(180deg, rgba(240, 249, 255, 0.97) 0%, rgba(255, 252, 248, 0.96) 100%);
+            background: linear-gradient(135deg, #12283a 0%, #17384c 55%, #123a3d 100%);
+            color: #f8fafc;
         }
 
         .kido-search-surface {
-            background: linear-gradient(180deg, rgba(255, 252, 248, 0.98) 0%, rgba(242, 248, 255, 0.97) 100%);
+            background: linear-gradient(135deg, #102435 0%, #153345 100%);
         }
 
         .kido-footer-surface {
-            background: linear-gradient(180deg, #f3f8fc 0%, #fdf7f0 58%, #f5f3fc 100%);
+            background: linear-gradient(160deg, #0f2232 0%, #133142 52%, #103638 100%);
+            color: #e2e8f0;
         }
+
     </style>
     {% block css %}{% endblock %}
 </head>
@@ -105,7 +108,7 @@
     </div>
 
     <!-- نوار ناوبری اصلی سایت -->
-    <header class="kido-header-surface backdrop-blur-md border-b border-sky-900/10 sticky top-0 z-40 shadow-[0_2px_12px_rgba(14,165,233,0.05)]">
+    <header class="kido-header-surface backdrop-blur-md border-b border-amber-300/20 sticky top-0 z-40 shadow-[0_6px_24px_rgba(15,23,42,0.16)]">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
 
             <!-- ردیف بالای هدر -->
@@ -116,22 +119,21 @@
 
                     <!-- دکمه همبرگری موبایل -->
                     <button type="button" id="mobile-menu-btn" aria-label="باز کردن منو"
-                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 border border-gray-200/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 text-base focus:outline-none transition shrink-0">
+                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 border border-white/15 text-white hover:bg-amber-400/20 hover:text-amber-300 text-base focus:outline-none transition shrink-0">
                         <i class="fa-solid fa-bars"></i>
                     </button>
-
                     <!-- لوگو -->
                     <a href="{% url 'product_list' %}" class="flex items-center group whitespace-nowrap shrink-0 py-1">
                         <img src="{% static 'images/logo.png' %}"
                              alt="KidoMarket | کیدو مارکت"
                              width="800"
                              height="800"
-                             style="image-rendering: -webkit-optimize-contrast;"
+                             style="image-rendering: -webkit-o  ptimize-contrast;"
                              class="h-14 sm:h-16 md:h-20 w-auto object-contain group-hover:scale-105 transition-transform">
                     </a>
 
                     <!-- منوی دسکتاپ -->
-                    <nav class="hidden md:flex items-center gap-1.5">
+                    <    class="hidden md:flex items-center gap-1.5">
 
                         <!-- منوی کشویی دسته‌بندی‌ها -->
                         <div class="relative group desktop-dropdown">
@@ -283,7 +285,7 @@
     </header>
 
     <!-- نوار جستجوی موبایل زیر هدر (با محو شدن و رفتن نرم هنگام اسکرول پایین) -->
-    <div id="mobile-search-strip" class="kido-search-surface md:hidden backdrop-blur-md border-b border-sky-900/10 px-3 py-2.5 shadow-sm">
+    <div id="mobile-search-strip" class="kido-search-surface md:hidden backdrop-blur-md border-b border-amber-300/15 px-3 py-2.5 shadow-md">
         <div class="max-w-7xl mx-auto">
             <form action="{% url 'product_list' %}" method="get" class="relative flex items-center">
                 <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute right-3.5 pointer-events-none"></i>
@@ -444,7 +446,7 @@
     </main>
 
     <!-- فوتر سایت -->
-    <footer class="kido-footer-surface border-t border-amber-900/10 mt-12 mb-16 md:mb-0">
+    <footer class="kido-footer-surface border-t border-amber-300/20 mt-12 mb-16 md:mb-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 
