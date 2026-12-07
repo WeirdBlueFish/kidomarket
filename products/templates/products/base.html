@@ -32,34 +32,28 @@
             line-height: 1.75;
         }
 
-       /* محو و جمع شدن کامل نوار جستجوی موبایل بدون باقی ماندن کادر سفید */
+       /* محو شدن نرم و بدون لرزش نوار جستجوی موبایل */
         #mobile-search-strip {
-            max-height: 76px;
             opacity: 1;
             transform: translateY(0);
-            overflow: hidden;
-            will-change: max-height, opacity, transform;
-            transition: max-height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                        padding-bottom 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.18s ease,
-                        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+            transition: transform 0.22s ease-out,
+                        opacity 0.18s ease-out;
         }
 
         #mobile-search-strip.scroll-hidden {
-            max-height: 0;
-            padding-bottom: 0;
             opacity: 0;
-            transform: translateY(-6px);
+            transform: translateY(-10px);
             pointer-events: none;
         }
 
-        /* محو و بازگشت نرم نوار ۴ دکمه‌ای پایین موبایل */
+        /* محو شدن نرم و بدون لرزش نوار ۴ دکمه‌ای پایین موبایل */
         #mobile-bottom-nav {
             opacity: 1;
             transform: translateY(0);
             will-change: transform, opacity;
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.2s ease;
+            transition: transform 0.24s ease-out,
+                        opacity 0.18s ease-out;
         }
 
         #mobile-bottom-nav.scroll-hidden {
@@ -67,6 +61,7 @@
             transform: translateY(100%);
             pointer-events: none;
         }
+        
     </style>
     {% block css %}{% endblock %}
 </head>
@@ -636,59 +631,84 @@
 
             let isBarsHidden = false;
             let lastY = Math.max(0, window.scrollY || window.pageYOffset || 0);
-            let upwardAccumulator = 0;
+            let upwardDistance = 0;
+            let lastToggleTime = 0;
             let ticking = false;
 
-            function applyBarsState() {
+            function syncBarsDOM() {
                 if (window.innerWidth >= 768) {
-                    if (searchStrip) searchStrip.classList.remove('scroll-hidden');
-                    if (bottomNav) bottomNav.classList.remove('scroll-hidden');
+                    if (searchStrip && searchStrip.classList.contains('scroll-hidden')) {
+                        searchStrip.classList.remove('scroll-hidden');
+                    }
+                    if (bottomNav && bottomNav.classList.contains('scroll-hidden')) {
+                        bottomNav.classList.remove('scroll-hidden');
+                    }
                     return;
                 }
 
                 const isSearchFocused = searchInput && document.activeElement === searchInput;
                 const isChatOpen = chatBox && !chatBox.classList.contains('hidden');
 
-                if (searchStrip) {
-                    searchStrip.classList.toggle('scroll-hidden', isBarsHidden && !isSearchFocused);
+                const shouldHideSearch = isBarsHidden && !isSearchFocused;
+                const shouldHideNav = isBarsHidden && !isChatOpen;
+
+                if (searchStrip && searchStrip.classList.contains('scroll-hidden') !== shouldHideSearch) {
+                    searchStrip.classList.toggle('scroll-hidden', shouldHideSearch);
                 }
-                if (bottomNav) {
-                    bottomNav.classList.toggle('scroll-hidden', isBarsHidden && !isChatOpen);
+                if (bottomNav && bottomNav.classList.contains('scroll-hidden') !== shouldHideNav) {
+                    bottomNav.classList.toggle('scroll-hidden', shouldHideNav);
                 }
             }
 
-            function handleScroll() {
-                const currentY = Math.max(0, window.scrollY || window.pageYOffset || 0);
-                const delta = currentY - lastY;
+            function setHiddenState(nextHidden) {
+                if (nextHidden === isBarsHidden) return;
+                const now = Date.now();
+                if (now - lastToggleTime < 120) return;
 
-                if (currentY <= 35) {
-                    isBarsHidden = false;
-                    upwardAccumulator = 0;
-                } else if (delta > 4) {
-                    upwardAccumulator = 0;
-                    if (currentY > 110) {
-                        isBarsHidden = true;
-                    }
-                } else if (delta < -1) {
-                    upwardAccumulator += Math.abs(delta);
-                    if (upwardAccumulator >= 14) {
-                        isBarsHidden = false;
-                    }
+                isBarsHidden = nextHidden;
+                lastToggleTime = now;
+                upwardDistance = 0;
+                syncBarsDOM();
+            }
+
+            function handleScroll() {
+                ticking = false;
+                const currentY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+                const diff = currentY - lastY;
+                lastY = currentY;
+
+                if (Math.abs(diff) < 1) return;
+
+                if (currentY <= 45) {
+                    setHiddenState(false);
+                    return;
                 }
 
-                lastY = currentY;
-                applyBarsState();
-                ticking = false;
+                if (diff > 0) {
+                    upwardDistance = 0;
+                    if (currentY >= 140) {
+                        setHiddenState(true);
+                    }
+                } else {
+                    upwardDistance += Math.abs(diff);
+                    if (upwardDistance >= 38) {
+                        setHiddenState(false);
+                    }
+                }
             }
 
             window.addEventListener('scroll', function () {
                 if (!ticking) {
-                    window.requestAnimationFrame(handleScroll);
                     ticking = true;
+                    window.requestAnimationFrame(handleScroll);
                 }
             }, { passive: true });
 
-            window.addEventListener('resize', applyBarsState, { passive: true });
+            window.addEventListener('resize', syncBarsDOM, { passive: true });
+            if (searchInput) {
+                searchInput.addEventListener('focus', syncBarsDOM);
+                searchInput.addEventListener('blur', syncBarsDOM);
+            }
         });
     </script>
 
