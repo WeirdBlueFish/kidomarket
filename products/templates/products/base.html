@@ -66,10 +66,29 @@
             pointer-events: none;
         }
         
+        /* تم رنگی نرم و هماهنگ کیدو مارکت */
+        .kido-page-bg {
+            background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.06), transparent 42%),
+                        radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.05), transparent 45%),
+                        #f5faf8;
+        }
+
+        .kido-header-surface {
+            background: linear-gradient(180deg, rgba(242, 251, 247, 0.97) 0%, rgba(255, 255, 255, 0.96) 100%);
+        }
+
+        .kido-search-surface {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(238, 249, 245, 0.97) 100%);
+        }
+
+        .kido-footer-surface {
+            background: linear-gradient(180deg, #eff8f4 0%, #f7f9f5 55%, #eef5f9 100%);
+        }
+
     </style>
     {% block css %}{% endblock %}
 </head>
-<body class="bg-gray-50 text-gray-800 antialiased overflow-x-hidden flex flex-col min-h-screen">
+<body class="kido-page-bg text-gray-800 antialiased overflow-x-hidden flex flex-col min-h-screen">
 
     <!-- نوار اطلاع‌رسانی بالای هدر (دسکتاپ) -->
     <div class="hidden md:block bg-gradient-to-l from-emerald-600 via-teal-500 to-sky-500 text-white text-xs font-medium py-2 px-3">
@@ -87,8 +106,8 @@
     </div>
 
     <!-- نوار ناوبری اصلی سایت -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+    <header class="kido-header-surface backdrop-blur-md border-b border-emerald-900/10 sticky top-0 z-40 shadow-[0_2px_12px_rgba(16,185,129,0.05)]">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
 
             <!-- ردیف بالای هدر -->
             <div class="flex justify-between items-center h-20 md:h-24 gap-3 md:gap-5">
@@ -273,8 +292,7 @@
         </div>
     </header>
     <!-- نوار جستجوی موبایل زیر هدر (با محو شدن و رفتن نرم هنگام اسکرول پایین) -->
-    <div id="mobile-search-strip" class="md:hidden bg-white/95 backdrop-blur-md border-b border-gray-200/80 px-3 py-2.5 shadow-sm">
-        <div class="max-w-7xl mx-auto">
+    <div id="mobile-search-strip" class="kido-search-surface md:hidden backdrop-blur-md border-b border-emerald-900/10 px-3 py-2.5 shadow-sm">        <div class="max-w-7xl mx-auto">
             <form action="{% url 'product_list' %}" method="get" class="relative flex items-center">
                 <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute right-3.5 pointer-events-none"></i>
                 <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجو"
@@ -434,8 +452,7 @@
     </main>
 
     <!-- فوتر سایت -->
-    <footer class="bg-white border-t border-gray-200/80 mt-12 mb-16 md:mb-0">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <footer class="kido-footer-surface border-t border-emerald-900/10 mt-12 mb-16 md:mb-0">        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 
                 <!-- معرفی برند -->
