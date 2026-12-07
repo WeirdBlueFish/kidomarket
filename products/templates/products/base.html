@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}کیدو مارکت | فروشگاه تخصصی لباس کودک و نوجوان{% endblock %}</title>
     <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
-    
+
     <!-- فونت وزیرمتن -->
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
-    
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -47,10 +47,10 @@
     <header class="bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20 md:h-24 gap-3">
-                
+
                 <!-- بخش راست: دکمه منوی موبایل، لوگو و منوی دسکتاپ -->
                 <div class="flex items-center gap-2.5 md:gap-6">
-                    
+
                     <!-- دکمه همبرگری موبایل -->
                     <button type="button" id="mobile-menu-btn" aria-label="باز کردن منو"
                             class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 border border-gray-200/80 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 text-lg focus:outline-none transition">
@@ -66,10 +66,10 @@
                              style="image-rendering: -webkit-optimize-contrast;"
                              class="h-14 sm:h-16 md:h-20 w-auto object-contain group-hover:scale-105 transition-transform">
                     </a>
-                    
+
                     <!-- منوی دسکتاپ: همه محصولات + دسته‌بندی (کشویی) + فیلتر جنسیت (کشویی) -->
                     <nav class="hidden md:flex items-center gap-2">
-                        
+
                         <!-- ۱. همه محصولات -->
                         <a href="{% url 'product_list' %}"
                            class="px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 {% if not request.GET.gender and not request.GET.category and request.resolver_match.url_name == 'product_list' %}bg-emerald-50 text-emerald-600{% else %}text-slate-600 hover:bg-slate-50 hover:text-emerald-600{% endif %}">
@@ -173,7 +173,7 @@
 
                     </nav>
                 </div>
-                
+
                 <!-- بخش چپ: جستجو، سبد خرید و حساب کاربری -->
                 <div class="flex items-center gap-2 sm:gap-3">
 
@@ -203,9 +203,9 @@
                             </span>
                         {% endif %}
                     </a>
-                    
+
                     <div class="w-px h-7 bg-gray-200 hidden sm:block"></div>
-                    
+
                     <!-- حساب کاربری -->
                     {% if user.is_authenticated %}
                         <div class="flex items-center gap-1.5">
@@ -248,7 +248,7 @@
     <!-- منوی کشویی موبایل (از سمت راست) -->
     <aside id="mobile-drawer"
            class="fixed top-0 right-0 h-full w-72 max-w-[82vw] bg-white shadow-2xl z-50 md:hidden transform translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between">
-        
+
         <div class="p-4 overflow-y-auto">
             <!-- هدر منوی کشویی -->
             <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-100">
@@ -386,17 +386,17 @@
         </div>
     </aside>
 
-    <!-- محتوای صفحات -->
-    <main class="flex-1 w-full">
+    <!-- محتوای صفحات (با فضای کافی در موبایل برای نوار ثابت پایین) -->
+    <main class="flex-1 w-full pb-20 md:pb-0">
         {% block content %}
         {% endblock %}
     </main>
 
     <!-- فوتر سایت -->
-    <footer class="bg-white border-t border-gray-200/80 mt-12">
+    <footer class="bg-white border-t border-gray-200/80 mt-12 mb-16 md:mb-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                
+
                 <!-- معرفی برند -->
                 <div class="sm:col-span-2 lg:col-span-1">
                     <a href="{% url 'product_list' %}" class="inline-flex items-center mb-3 group">
@@ -472,6 +472,45 @@
             </div>
         </div>
     </footer>
+
+    <!-- نوار ناوبری ثابت پایین صفحه ویژه موبایل (شبیه اپ‌های فروشگاهی / فیدیبو) -->
+    <nav aria-label="ناوبری سریع موبایل"
+         class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+        <div class="grid grid-cols-3 h-16 max-w-md mx-auto">
+
+            <!-- ۱. محصولات -->
+            <a href="{% url 'product_list' %}"
+               class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition
+               {% if request.resolver_match.url_name == 'product_list' %}text-emerald-600{% else %}text-slate-500 hover:text-emerald-600{% endif %}">
+                <i class="fa-solid fa-store text-base"></i>
+                <span>محصولات</span>
+            </a>
+
+            <!-- ۲. سبد خرید -->
+            <a href="{% url 'cart_detail' %}"
+               class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition
+               {% if request.resolver_match.url_name == 'cart_detail' %}text-emerald-600{% else %}text-slate-500 hover:text-emerald-600{% endif %}">
+                <span class="relative inline-flex items-center justify-center">
+                    <i class="fa-solid fa-cart-shopping text-base"></i>
+                    {% if cart|length > 0 %}
+                        <span class="absolute -top-2 -left-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+                            {{ cart|length }}
+                        </span>
+                    {% endif %}
+                </span>
+                <span>سبد خرید</span>
+            </a>
+
+            <!-- ۳. پروفایل -->
+            <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+               class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition
+               {% if 'accounts' in request.resolver_match.namespaces %}text-blue-600{% else %}text-slate-500 hover:text-blue-600{% endif %}">
+                <i class="fa-regular fa-user text-base"></i>
+                <span>{% if user.is_authenticated %}پروفایل{% else %}ورود / پروفایل{% endif %}</span>
+            </a>
+
+        </div>
+    </nav>
 
     <!-- اسکریپت منوی کشویی موبایل، منوهای کشویی دسکتاپ و جستجو -->
     <script>
