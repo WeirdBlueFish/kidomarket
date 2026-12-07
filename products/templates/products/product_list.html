@@ -93,9 +93,54 @@
             <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-lg sm:text-xl">📏</span>
         </a>
     </section>
+
+    <!-- قفسه افقی تازه‌ترین‌ها (الهام‌گرفته از چیدمان قفسه‌ای فیدیبو) -->
+    {% if products %}
+    <section class="mb-7 sm:mb-9">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-6 rounded-full bg-emerald-500 inline-block"></span>
+                <h2 class="text-base sm:text-xl font-extrabold text-slate-800">تازه‌ترین‌های کیدو مارکت</h2>
+            </div>
+            <a href="#products-section" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 transition">
+                مشاهده همه ←
+            </a>
+        </div>
+
+        <div class="flex gap-3 sm:gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth">
+            {% for product in products %}
+            <div class="snap-start shrink-0 w-40 sm:w-52 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col group">
+                <a href="{% url 'product_detail' product.id %}" class="relative aspect-[4/5] block overflow-hidden bg-slate-50">
+                    {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
+                    {% elif product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-slate-300">
+                            <i class="fa-solid fa-image text-3xl"></i>
+                        </div>
+                    {% endif %}
+                    <span class="absolute top-2 left-2 bg-white/90 backdrop-blur text-slate-700 px-2 py-0.5 rounded-lg text-[10px] font-bold shadow-sm">
+                        {{ product.min_age }}–{{ product.max_age }} سال
+                    </span>
+                </a>
+                <div class="p-2.5 sm:p-3 flex flex-col flex-1">
+                    <a href="{% url 'product_detail' product.id %}">
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-1 group-hover:text-emerald-600 transition">{{ product.name }}</h3>
+                    </a>
+                    <div class="mt-auto pt-2 flex items-center justify-between gap-1">
+                        <span class="text-xs sm:text-sm font-extrabold text-emerald-600">{{ product.price }}</span>
+                        <span class="text-[10px] text-slate-400">تومان</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
     {% endif %}
 
-    <!-- ۳. هدر محصولات + نوار فیلتر یکپارچه و جمع‌وجور (دسته، زیرشاخه و فرزندان در یک جا) -->
+    <!-- ۳. هدر محصولات + نوار فیلتر یکپارچه و جمع‌وجور -->
     <div id="products-section" class="scroll-mt-24 mb-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -113,7 +158,7 @@
                     {% elif request.GET.gender == 'unisex' %}
                         پوشاک و محصولات اسپرت
                     {% else %}
-                        محصولات فروشگاه
+                        همه محصولات فروشگاه
                     {% endif %}
                 </h2>
             </div>
