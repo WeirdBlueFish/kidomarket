@@ -1,9 +1,9 @@
 <!-- ویجت شناور پشتیبانی آنلاین کی‌دو مارکت -->
-<div id="kido-support-widget" class="fixed bottom-5 left-5 z-50 font-sans" dir="rtl">
-    
+<div id="kido-support-widget" class="md:fixed md:bottom-5 md:left-5 z-50 font-sans" dir="rtl">
+
     <!-- پنجره گفتگو -->
-    <div id="kido-chat-box" class="hidden mb-3 w-[340px] sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col transition-all duration-300">
-        
+    <div id="kido-chat-box" class="hidden fixed bottom-20 left-3 right-3 sm:right-auto sm:left-5 md:static md:mb-3 w-auto sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col transition-all duration-300 z-50">
+
         <!-- هدر پنجره چت -->
         <div class="bg-gradient-to-l from-blue-600 to-sky-500 text-white p-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -54,11 +54,11 @@
         </form>
     </div>
 
-    <!-- دکمه شناور باز کردن چت -->
+    <!-- دکمه شناور باز کردن چت (فقط دسکتاپ؛ در موبایل به نوار پایین منتقل شده است) -->
     <button type="button" id="kido-chat-toggle"
-            class="relative bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-2xl shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-300 group">
+            class="hidden md:flex relative bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-2xl shadow-lg hover:shadow-xl items-center justify-center transition-all duration-300 group">
         <i class="fa-solid fa-comments text-2xl group-hover:scale-110 transition"></i>
-        
+
         <!-- نشانگر تعداد پیام‌های خوانده‌نشده -->
         <span id="kido-unread-badge"
               class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[11px] font-bold min-w-[22px] h-[22px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow">
@@ -70,12 +70,14 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const toggleBtn = document.getElementById('kido-chat-toggle');
+    const mobileToggleBtn = document.getElementById('mobile-chat-toggle');
     const closeBtn = document.getElementById('kido-chat-close');
     const chatBox = document.getElementById('kido-chat-box');
     const messagesBox = document.getElementById('kido-chat-messages');
     const chatForm = document.getElementById('kido-chat-form');
     const chatInput = document.getElementById('kido-chat-input');
     const unreadBadge = document.getElementById('kido-unread-badge');
+    const mobileUnreadBadge = document.getElementById('mobile-chat-unread-badge');
 
     const sendUrl = "{% url 'support:send_message' %}";
     const fetchUrl = "{% url 'support:get_messages' %}";
@@ -119,11 +121,32 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateBadge(count) {
-        if (!isOpen && count > 0) {
-            unreadBadge.textContent = count;
-            unreadBadge.classList.remove('hidden');
-        } else {
-            unreadBadge.classList.add('hidden');
+        const showBadge = !isOpen && count > 0;
+        if (unreadBadge) {
+            if (showBadge) {
+                unreadBadge.textContent = count;
+                unreadBadge.classList.remove('hidden');
+            } else {
+                unreadBadge.classList.add('hidden');
+            }
+        }
+        if (mobileUnreadBadge) {
+            if (showBadge) {
+                mobileUnreadBadge.textContent = count;
+                mobileUnreadBadge.classList.remove('hidden');
+            } else {
+                mobileUnreadBadge.classList.add('hidden');
+            }
+        }
+    }
+
+    function setChatOpen(nextState) {
+        isOpen = nextState;
+        chatBox.classList.toggle('hidden', !isOpen);
+        if (isOpen) {
+            updateBadge(0);
+            chatInput.focus();
+            fetchMessages(true);
         }
     }
 
@@ -142,20 +165,23 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    toggleBtn.addEventListener('click', function () {
-        isOpen = !isOpen;
-        chatBox.classList.toggle('hidden', !isOpen);
-        if (isOpen) {
-            unreadBadge.classList.add('hidden');
-            chatInput.focus();
-            fetchMessages(true);
-        }
-    });
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            setChatOpen(!isOpen);
+        });
+    }
 
-    closeBtn.addEventListener('click', function () {
-        isOpen = false;
-        chatBox.classList.add('hidden');
-    });
+    if (mobileToggleBtn) {
+        mobileToggleBtn.addEventListener('click', function () {
+            setChatOpen(!isOpen);
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+            setChatOpen(false);
+        });
+    }
 
     chatForm.addEventListener('submit', async function (e) {
         e.preventDefault();

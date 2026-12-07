@@ -382,7 +382,7 @@
 
         <!-- فوتر منوی موبایل -->
         <div class="p-4 border-t border-gray-100 bg-slate-50/70 text-center">
-            <p class="text-[11px] text-slate-500 font-medium">سوالی دارید؟ از دکمه چت پایین صفحه بپرسید 💬</p>
+            <p class="text-[11px] text-slate-500 font-medium">سوالی دارید؟ از دکمه پشتیبانی پایین صفحه بپرسید 💬</p>
         </div>
     </aside>
 
@@ -429,7 +429,7 @@
                     <ul class="space-y-2 text-xs text-slate-500 font-medium">
                         <li><a href="{% url 'accounts:profile' %}" class="hover:text-blue-600 transition">ثبت پروفایل و رشد کودک</a></li>
                         <li><a href="{% url 'cart_detail' %}" class="hover:text-emerald-600 transition">مشاهده سبد خرید</a></li>
-                        <li><span class="text-slate-400">پشتیبانی آنلاین در پایین صفحه</span></li>
+                        <li><span class="text-slate-400">پشتیبانی آنلاین در نوار پایین موبایل</span></li>
                     </ul>
                 </div>
 
@@ -473,10 +473,10 @@
         </div>
     </footer>
 
-    <!-- نوار ناوبری ثابت پایین صفحه ویژه موبایل (شبیه اپ‌های فروشگاهی / فیدیبو) -->
+    <!-- نوار ناوبری ثابت ۴ دکمه‌ای پایین صفحه ویژه موبایل -->
     <nav aria-label="ناوبری سریع موبایل"
          class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
-        <div class="grid grid-cols-3 h-16 max-w-md mx-auto">
+        <div class="grid grid-cols-4 h-16 max-w-md mx-auto">
 
             <!-- ۱. محصولات -->
             <a href="{% url 'product_list' %}"
@@ -506,8 +506,21 @@
                class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition
                {% if 'accounts' in request.resolver_match.namespaces %}text-blue-600{% else %}text-slate-500 hover:text-blue-600{% endif %}">
                 <i class="fa-regular fa-user text-base"></i>
-                <span>{% if user.is_authenticated %}پروفایل{% else %}ورود / پروفایل{% endif %}</span>
+                <span>{% if user.is_authenticated %}پروفایل{% else %}حساب کاربری{% endif %}</span>
             </a>
+
+            <!-- ۴. پشتیبانی (چت) -->
+            <button type="button" id="mobile-chat-toggle"
+                    class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-slate-500 hover:text-blue-600 transition cursor-pointer">
+                <span class="relative inline-flex items-center justify-center">
+                    <i class="fa-solid fa-comments text-base"></i>
+                    <span id="mobile-chat-unread-badge"
+                          class="hidden absolute -top-2 -left-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+                        0
+                    </span>
+                </span>
+                <span>پشتیبانی</span>
+            </button>
 
         </div>
     </nav>
