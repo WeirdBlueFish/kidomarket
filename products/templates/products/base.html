@@ -34,16 +34,20 @@
 
        /* محو شدن نرم و بدون لرزش نوار جستجوی موبایل */
         #mobile-search-strip {
+            position: fixed;
+            top: 5rem; /* برابر با ارتفاع h-20 هدر در موبایل */
+            inset-inline: 0;
+            z-index: 39;
             opacity: 1;
             transform: translateY(0);
             will-change: transform, opacity;
-            transition: transform 0.22s ease-out,
+            transition: transform 0.24s ease-out,
                         opacity 0.18s ease-out;
         }
 
         #mobile-search-strip.scroll-hidden {
             opacity: 0;
-            transform: translateY(-10px);
+            transform: translateY(-100%);
             pointer-events: none;
         }
 
@@ -268,6 +272,16 @@
             </div>
         </div>
     </header>
+    <!-- نوار جستجوی موبایل زیر هدر (با محو شدن و رفتن نرم هنگام اسکرول پایین) -->
+    <div id="mobile-search-strip" class="md:hidden bg-white/95 backdrop-blur-md border-b border-gray-200/80 px-3 py-2.5 shadow-sm">
+        <div class="max-w-7xl mx-auto">
+            <form action="{% url 'product_list' %}" method="get" class="relative flex items-center">
+                <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute right-3.5 pointer-events-none"></i>
+                <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجو"
+                       class="w-full text-[15px] bg-slate-100/90 border border-gray-200/80 focus:border-emerald-500 focus:bg-white rounded-xl py-2 pr-9 pl-3 outline-none transition">
+            </form>
+        </div>
+    </div>
 
     <!-- پس‌زمینه تیره برای منوی کشویی موبایل -->
     <div id="mobile-menu-backdrop" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-40 hidden md:hidden transition-opacity"></div>
@@ -414,7 +428,7 @@
     </aside>
 
     <!-- محتوای صفحات -->
-    <main class="flex-1 w-full pb-20 md:pb-0">
+    <main class="flex-1 w-full pt-14 md:pt-0 pb-20 md:pb-0">
         {% block content %}
         {% endblock %}
     </main>
