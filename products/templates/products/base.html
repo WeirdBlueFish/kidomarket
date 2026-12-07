@@ -66,25 +66,31 @@
             pointer-events: none;
         }
 
-        /* پالت رنگی جون‌دار و شیک: کرم گرمِ غنی + سرمه‌ای-نفتی شیک در هدر و فوتر */
+        /* پالت رنگی کهربایی و کرم گرم هماهنگ کیدو مارکت */
         .kido-page-bg {
-            background: radial-gradient(circle at top right, #f59e0b21, transparent 45%),
-                        radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.12), transparent 48%),
-                        #f6efe4;
+            background: radial-gradient(circle at top right, rgba(245, 159, 11, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(245, 159, 11, 0.09), transparent 48%),
+                        #fcf8f2;
         }
 
         .kido-header-surface {
             background: linear-gradient(135deg, #f59f0ba8 0%, #f59f0b7c 55%, #f59f0b44 100%);
-            color: #f8fafc;
+            color: #1e293b;
         }
 
         .kido-search-surface {
             background: linear-gradient(135deg, #f59f0ba8 0%, #f59f0b44 100%);
+            color: #1e293b;
+        }
+
+        .kido-bottom-surface {
+            background: linear-gradient(135deg, #f59f0ba8 0%, #f59f0b7c 55%, #f59f0b44 100%);
+            color: #1e293b;
         }
 
         .kido-footer-surface {
-            background: linear-gradient(160deg, #0f2232 0%, #133142 52%, #103638 100%);
-            color: #e2e8f0;
+            background: linear-gradient(160deg, #f59f0b59 0%, #f59f0b33 55%, #f59f0b24 100%);
+            color: #1e293b;
         }
     </style>
     {% block css %}{% endblock %}
@@ -92,13 +98,13 @@
 <body class="kido-page-bg text-gray-800 antialiased overflow-x-hidden flex flex-col min-h-screen">
 
     <!-- نوار اطلاع‌رسانی بالای هدر (دسکتاپ) -->
-    <div class="hidden md:block bg-gradient-to-l from-amber-500 via-orange-500 to-teal-600 text-white text-xs font-medium py-2 px-3">
+    <div class="hidden md:block bg-gradient-to-l from-amber-500 via-amber-400 to-orange-400 text-slate-900 text-xs font-medium py-2 px-3">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
                 <span>🎁</span>
                 <span>با ثبت تاریخ تولد فرزندتان در پروفایل، <strong class="font-bold">۱۵٪ تخفیف هدیه تولد</strong> دریافت کنید!</span>
             </div>
-            <div class="flex items-center gap-4 text-white/95 text-[11px]">
+            <div class="flex items-center gap-4 text-slate-800 text-[11px]">
                 <span class="flex items-center gap-1"><i class="fa-solid fa-wand-magic-sparkles"></i> انتخاب هوشمند سایز</span>
                 <span>•</span>
                 <span class="flex items-center gap-1"><i class="fa-solid fa-headset"></i> پشتیبانی مستقیم</span>
@@ -107,7 +113,7 @@
     </div>
 
     <!-- نوار ناوبری اصلی سایت -->
-    <header class="kido-header-surface backdrop-blur-md border-b border-amber-300/20 sticky top-0 z-40 shadow-[0_6px_24px_rgba(15,23,42,0.16)]">
+    <header class="kido-header-surface backdrop-blur-md border-b border-amber-900/15 sticky top-0 z-40 shadow-[0_4px_18px_rgba(245,159,11,0.12)]">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
 
             <!-- ردیف بالای هدر -->
@@ -118,7 +124,7 @@
 
                     <!-- دکمه همبرگری موبایل -->
                     <button type="button" id="mobile-menu-btn" aria-label="باز کردن منو" aria-expanded="false"
-                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 border border-white/15 text-white hover:bg-amber-400/20 hover:text-amber-300 text-base focus:outline-none transition shrink-0">
+                            class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white/65 border border-amber-900/15 text-slate-800 hover:bg-white/90 hover:text-slate-950 text-base focus:outline-none transition shrink-0">
                         <i class="fa-solid fa-bars"></i>
                     </button>
 
@@ -139,10 +145,10 @@
                         <div class="relative group desktop-dropdown">
                             <button type="button"
                                     onclick="toggleDesktopDropdown(this)"
-                                    class="px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 cursor-pointer {% if request.GET.category %}bg-amber-400/20 text-amber-300 font-bold{% else %}text-slate-100 hover:bg-white/10 hover:text-amber-300{% endif %}">
-                                <i class="fa-solid fa-layer-group text-xs text-amber-300"></i>
+                                    class="px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 cursor-pointer {% if request.GET.category %}bg-white/75 text-slate-950 font-bold{% else %}text-slate-800 hover:bg-white/45 hover:text-slate-950{% endif %}">
+                                <i class="fa-solid fa-layer-group text-xs text-amber-800"></i>
                                 <span>دسته‌بندی‌ها</span>
-                                <i class="fa-solid fa-chevron-down text-[10px] text-slate-300 transition-transform duration-200 group-hover:rotate-180"></i>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-slate-700 transition-transform duration-200 group-hover:rotate-180"></i>
                             </button>
 
                             <!-- پنل کشویی دسته‌بندی‌ها -->
@@ -189,7 +195,7 @@
 
                         <!-- همه محصولات -->
                         <a href="{% url 'product_list' %}"
-                           class="px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 {% if not request.GET.gender and not request.GET.category and request.resolver_match.url_name == 'product_list' %}bg-amber-400/20 text-amber-300 font-bold{% else %}text-slate-100 hover:bg-white/10 hover:text-amber-300{% endif %}">
+                           class="px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 {% if not request.GET.gender and not request.GET.category and request.resolver_match.url_name == 'product_list' %}bg-white/75 text-slate-950 font-bold{% else %}text-slate-800 hover:bg-white/45 hover:text-slate-950{% endif %}">
                             <span>همه محصولات</span>
                         </a>
 
@@ -198,17 +204,17 @@
                             <button type="button"
                                     onclick="toggleDesktopDropdown(this)"
                                     class="px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 cursor-pointer
-                                    {% if request.GET.gender == 'girl' %}bg-pink-400/20 text-pink-200 font-bold
-                                    {% elif request.GET.gender == 'boy' %}bg-amber-400/20 text-amber-300 font-bold
-                                    {% elif request.GET.gender == 'unisex' %}bg-sky-400/20 text-sky-200 font-bold
-                                    {% else %}text-slate-100 hover:bg-white/10 hover:text-amber-300{% endif %}">
+                                    {% if request.GET.gender == 'girl' %}bg-white/75 text-pink-700 font-bold
+                                    {% elif request.GET.gender == 'boy' %}bg-white/75 text-amber-800 font-bold
+                                    {% elif request.GET.gender == 'unisex' %}bg-white/75 text-sky-800 font-bold
+                                    {% else %}text-slate-800 hover:bg-white/45 hover:text-slate-950{% endif %}">
                                 <span>
                                     {% if request.GET.gender == 'girl' %}دخترانه
                                     {% elif request.GET.gender == 'boy' %}پسرانه
                                     {% elif request.GET.gender == 'unisex' %}اسپرت
                                     {% else %}جنسیت{% endif %}
                                 </span>
-                                <i class="fa-solid fa-chevron-down text-[10px] text-slate-300 transition-transform duration-200 group-hover:rotate-180"></i>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-slate-700 transition-transform duration-200 group-hover:rotate-180"></i>
                             </button>
 
                             <!-- پنل کشویی فیلتر جنسیت -->
@@ -244,25 +250,25 @@
                     <form action="{% url 'product_list' %}" method="get" class="hidden md:flex items-center relative w-56 lg:w-72">
                         <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute right-3.5 pointer-events-none"></i>
                         <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجو در محصولات کودک و نوجوان..."
-                               class="w-full text-xs text-slate-800 bg-white/95 border border-white/20 focus:border-amber-300 focus:bg-white rounded-full py-2.5 pr-9 pl-4 outline-none transition shadow-sm">
+                               class="w-full text-xs text-slate-800 bg-white/95 border border-amber-900/15 focus:border-amber-600 focus:bg-white rounded-full py-2.5 pr-9 pl-4 outline-none transition shadow-sm">
                     </form>
 
                     <!-- حساب کاربری -->
                     {% if user.is_authenticated %}
                         <div class="flex items-center gap-1.5 shrink-0">
                             <a href="{% url 'accounts:profile' %}" aria-label="حساب کاربری"
-                               class="w-10 h-10 md:w-auto md:h-auto flex items-center justify-center md:gap-1.5 text-xs font-medium text-white bg-white/10 hover:bg-white/20 border border-white/15 md:px-3.5 md:py-2.5 rounded-xl transition">
-                                <i class="fa-regular fa-user text-sm text-amber-300"></i>
+                               class="w-10 h-10 md:w-auto md:h-auto flex items-center justify-center md:gap-1.5 text-xs font-medium text-slate-800 bg-white/65 hover:bg-white/90 border border-amber-900/15 md:px-3.5 md:py-2.5 rounded-xl transition">
+                                <i class="fa-regular fa-user text-sm text-slate-800"></i>
                                 <span class="hidden md:inline max-w-[90px] truncate">{{ user.first_name|default:user.username }}</span>
                             </a>
                             <a href="{% url 'accounts:logout' %}"
-                               class="hidden md:flex items-center justify-center text-sm text-rose-200 bg-rose-500/15 hover:bg-rose-500 hover:text-white border border-rose-300/20 w-9 h-9 rounded-xl transition" title="خروج از حساب">
+                               class="hidden md:flex items-center justify-center text-sm text-red-700 bg-white/65 hover:bg-red-500 hover:text-white border border-amber-900/15 w-9 h-9 rounded-xl transition" title="خروج از حساب">
                                 <i class="fa-solid fa-right-from-bracket text-xs"></i>
                             </a>
                         </div>
                     {% else %}
                         <a href="{% url 'accounts:login' %}" aria-label="ورود یا ثبت‌نام"
-                           class="w-10 h-10 md:w-auto md:h-auto text-xs font-medium text-white md:text-slate-950 bg-white/10 md:bg-amber-400 hover:bg-amber-300 border border-white/15 md:border-amber-300 md:px-4 md:py-2.5 rounded-xl transition md:shadow-sm whitespace-nowrap flex items-center justify-center md:gap-1.5 shrink-0 font-bold">
+                           class="w-10 h-10 md:w-auto md:h-auto text-xs font-bold text-slate-800 md:text-amber-300 bg-white/65 md:bg-slate-900 hover:bg-white/90 md:hover:bg-slate-800 border border-amber-900/15 md:border-slate-800 md:px-4 md:py-2.5 rounded-xl transition md:shadow-sm whitespace-nowrap flex items-center justify-center md:gap-1.5 shrink-0">
                             <i class="fa-regular fa-user text-sm md:text-xs"></i>
                             <span class="hidden md:inline">ورود / ثبت‌نام</span>
                         </a>
@@ -270,11 +276,11 @@
 
                     <!-- سبد خرید -->
                     <a href="{% url 'cart_detail' %}" aria-label="سبد خرید"
-                       class="relative w-10 h-10 md:w-auto md:h-auto md:px-3.5 md:py-2.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 text-white hover:text-amber-300 flex items-center justify-center md:gap-2 transition group shrink-0">
+                       class="relative w-10 h-10 md:w-auto md:h-auto md:px-3.5 md:py-2.5 rounded-xl border border-amber-900/15 bg-white/65 hover:bg-white/90 text-slate-800 hover:text-slate-950 flex items-center justify-center md:gap-2 transition group shrink-0">
                         <i class="fa-solid fa-cart-shopping text-sm group-hover:scale-105 transition-transform"></i>
                         <span class="hidden md:inline text-xs font-medium">سبد خرید</span>
                         {% if cart|length > 0 %}
-                            <span class="absolute -top-1.5 -left-1.5 md:static flex h-4 min-w-[16px] md:h-5 md:min-w-[20px] px-1 items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold shadow-sm">
+                            <span class="absolute -top-1.5 -left-1.5 md:static flex h-4 min-w-[16px] md:h-5 md:min-w-[20px] px-1 items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold shadow-sm">
                                 {{ cart|length }}
                             </span>
                         {% endif %}
@@ -285,12 +291,12 @@
     </header>
 
     <!-- نوار جستجوی موبایل زیر هدر (با محو شدن و رفتن نرم هنگام اسکرول پایین) -->
-    <div id="mobile-search-strip" class="kido-search-surface md:hidden backdrop-blur-md border-b border-amber-300/15 px-3 py-2.5 shadow-md">
+    <div id="mobile-search-strip" class="kido-search-surface md:hidden backdrop-blur-md border-b border-amber-900/15 px-3 py-2.5 shadow-sm">
         <div class="max-w-7xl mx-auto">
             <form action="{% url 'product_list' %}" method="get" class="relative flex items-center">
                 <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute right-3.5 pointer-events-none"></i>
                 <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجو"
-                       class="w-full text-[15px] text-slate-800 bg-white/95 border border-white/20 focus:border-amber-300 focus:bg-white rounded-xl py-2 pr-9 pl-3 outline-none transition">
+                       class="w-full text-[15px] text-slate-800 bg-white/95 border border-amber-900/15 focus:border-amber-600 focus:bg-white rounded-xl py-2 pr-9 pl-3 outline-none transition">
             </form>
         </div>
     </div>
@@ -446,7 +452,7 @@
     </main>
 
     <!-- فوتر سایت -->
-    <footer class="kido-footer-surface border-t border-amber-300/20 mt-12 mb-16 md:mb-0">
+    <footer class="kido-footer-surface border-t border-amber-900/15 mt-12 mb-16 md:mb-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 
@@ -460,50 +466,50 @@
                              style="image-rendering: -webkit-optimize-contrast;"
                              class="h-24 w-auto object-contain group-hover:scale-105 transition-transform">
                     </a>
-                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                    <p class="text-xs text-slate-700 leading-relaxed mb-4">
                         فروشگاه تخصصی پوشاک و اکسسوری کودک و نوجوان (۱ تا ۱۶ سال) با سیستم هوشمند پیشنهاد سایز بر اساس قد، سن و جثه فرزند شما.
                     </p>
                 </div>
 
                 <!-- دسته‌بندی‌ها -->
                 <div>
-                    <h4 class="font-bold text-white text-sm mb-3">دسته‌بندی محصولات</h4>
-                    <ul class="space-y-2 text-xs text-slate-300">
-                        <li><a href="{% url 'product_list' %}" class="hover:text-amber-300 transition">همه محصولات</a></li>
-                        <li><a href="{% url 'product_list' %}?gender=girl" class="hover:text-pink-300 transition">پوشاک دخترانه</a></li>
-                        <li><a href="{% url 'product_list' %}?gender=boy" class="hover:text-amber-300 transition">پوشاک پسرانه</a></li>
-                        <li><a href="{% url 'product_list' %}?gender=unisex" class="hover:text-sky-300 transition">پوشاک اسپرت</a></li>
+                    <h4 class="font-bold text-slate-900 text-sm mb-3">دسته‌بندی محصولات</h4>
+                    <ul class="space-y-2 text-xs text-slate-700">
+                        <li><a href="{% url 'product_list' %}" class="hover:text-slate-950 hover:font-bold transition">همه محصولات</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=girl" class="hover:text-pink-700 hover:font-bold transition">پوشاک دخترانه</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=boy" class="hover:text-amber-800 hover:font-bold transition">پوشاک پسرانه</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=unisex" class="hover:text-sky-800 hover:font-bold transition">پوشاک اسپرت</a></li>
                     </ul>
                 </div>
 
                 <!-- خدمات مشتریان -->
                 <div>
-                    <h4 class="font-bold text-white text-sm mb-3">خدمات هوشمند</h4>
-                    <ul class="space-y-2 text-xs text-slate-300">
-                        <li><a href="{% url 'accounts:profile' %}" class="hover:text-sky-300 transition">ثبت پروفایل و رشد کودک</a></li>
-                        <li><a href="{% url 'cart_detail' %}" class="hover:text-amber-300 transition">مشاهده سبد خرید</a></li>
-                        <li><span class="text-slate-400">پشتیبانی آنلاین در نوار پایین موبایل</span></li>
+                    <h4 class="font-bold text-slate-900 text-sm mb-3">خدمات هوشمند</h4>
+                    <ul class="space-y-2 text-xs text-slate-700">
+                        <li><a href="{% url 'accounts:profile' %}" class="hover:text-slate-950 hover:font-bold transition">ثبت پروفایل و رشد کودک</a></li>
+                        <li><a href="{% url 'cart_detail' %}" class="hover:text-slate-950 hover:font-bold transition">مشاهده سبد خرید</a></li>
+                        <li><span class="text-slate-600">پشتیبانی آنلاین در نوار پایین موبایل</span></li>
                     </ul>
                 </div>
 
                 <!-- مزایای خرید -->
                 <div>
-                    <h4 class="font-bold text-white text-sm mb-3">چرا کیدو مارکت؟</h4>
-                    <div class="space-y-2.5 text-xs text-slate-200">
+                    <h4 class="font-bold text-slate-900 text-sm mb-3">چرا کیدو مارکت؟</h4>
+                    <div class="space-y-2.5 text-xs text-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0">
+                            <span class="w-7 h-7 rounded-lg bg-white/75 text-emerald-700 flex items-center justify-center shrink-0 border border-amber-900/10">
                                 <i class="fa-solid fa-ruler-combined"></i>
                             </span>
                             <span>تضمین تطابق دقیق سایز و قد</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-pink-400/15 text-pink-300 flex items-center justify-center shrink-0">
+                            <span class="w-7 h-7 rounded-lg bg-white/75 text-pink-700 flex items-center justify-center shrink-0 border border-amber-900/10">
                                 <i class="fa-solid fa-cake-candles"></i>
                             </span>
                             <span>۱۵٪ تخفیف خودکار در هفته تولد</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-sky-400/15 text-sky-300 flex items-center justify-center shrink-0">
+                            <span class="w-7 h-7 rounded-lg bg-white/75 text-sky-700 flex items-center justify-center shrink-0 border border-amber-900/10">
                                 <i class="fa-solid fa-comments"></i>
                             </span>
                             <span>پاسخگویی سریع پشتیبانی</span>
@@ -512,7 +518,7 @@
                 </div>
             </div>
 
-            <div class="border-t border-white/10 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="border-t border-amber-900/15 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
                 <div class="text-center sm:text-right space-y-1">
                     <div>© تمامی حقوق برای فروشگاه اینترنتی کیدو مارکت محفوظ است.</div>
                     <div>طراحی‌شده برای راحتی والدین و شادی کودکان 🎈</div>
@@ -528,13 +534,13 @@
 
     <!-- نوار ناوبری ثابت ۴ دکمه‌ای پایین صفحه ویژه موبایل (با محو شدن نرم هنگام اسکرول پایین) -->
     <nav id="mobile-bottom-nav" aria-label="ناوبری سریع موبایل"
-         class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+         class="md:hidden fixed bottom-0 inset-x-0 z-40 kido-bottom-surface backdrop-blur-md border-t border-amber-900/15 shadow-[0_-4px_16px_rgba(245,159,11,0.12)]">
         <div class="grid grid-cols-4 h-16 max-w-md mx-auto">
 
             <!-- ۱. محصولات -->
             <a href="{% url 'product_list' %}"
                class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
-               {% if request.resolver_match.url_name == 'product_list' %}text-emerald-600 font-bold{% else %}text-slate-500 hover:text-emerald-600{% endif %}">
+               {% if request.resolver_match.url_name == 'product_list' %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <i class="fa-solid fa-store text-base"></i>
                 <span>محصولات</span>
             </a>
@@ -542,7 +548,7 @@
             <!-- ۲. سبد خرید -->
             <a href="{% url 'cart_detail' %}"
                class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
-               {% if request.resolver_match.url_name == 'cart_detail' %}text-emerald-600 font-bold{% else %}text-slate-500 hover:text-emerald-600{% endif %}">
+               {% if request.resolver_match.url_name == 'cart_detail' %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <span class="relative inline-flex items-center justify-center">
                     <i class="fa-solid fa-cart-shopping text-base"></i>
                     {% if cart|length > 0 %}
@@ -557,14 +563,14 @@
             <!-- ۳. پروفایل -->
             <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
                class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
-               {% if 'accounts' in request.resolver_match.namespaces %}text-blue-600 font-bold{% else %}text-slate-500 hover:text-blue-600{% endif %}">
+               {% if 'accounts' in request.resolver_match.namespaces %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <i class="fa-regular fa-user text-base"></i>
                 <span>{% if user.is_authenticated %}پروفایل{% else %}حساب کاربری{% endif %}</span>
             </a>
 
             <!-- ۴. پشتیبانی (چت) -->
             <button type="button" id="mobile-chat-toggle"
-                    class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 hover:text-blue-600 transition cursor-pointer">
+                    class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-800 hover:text-slate-950 transition cursor-pointer">
                 <span class="relative inline-flex items-center justify-center">
                     <i class="fa-solid fa-comments text-base"></i>
                     <span id="mobile-chat-unread-badge"
