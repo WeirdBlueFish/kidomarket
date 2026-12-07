@@ -31,6 +31,40 @@
             font-weight: 400;
             line-height: 1.75;
         }
+
+        /* محو و جمع شدن نرم نوار جستجوی موبایل در هدر هنگام اسکرول رو به پایین */
+        #mobile-search-strip {
+            max-height: 76px;
+            opacity: 1;
+            transform: translateY(0);
+            overflow: hidden;
+            transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.22s ease,
+                        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        padding-bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #mobile-search-strip.scroll-hidden {
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(-8px);
+            padding-bottom: 0;
+            pointer-events: none;
+        }
+
+        /* محو و جمع شدن نرم نوار ۴ دکمه‌ای پایین موبایل هنگام اسکرول رو به پایین */
+        #mobile-bottom-nav {
+            opacity: 1;
+            transform: translateY(0);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.24s ease;
+        }
+
+        #mobile-bottom-nav.scroll-hidden {
+            opacity: 0;
+            transform: translateY(100%);
+            pointer-events: none;
+        }
     </style>
     {% block css %}{% endblock %}
 </head>
@@ -51,7 +85,7 @@
         </div>
     </div>
 
-    <!-- نوار ناوبری اصلی سایت (ارتفاع بیشتر و لوگوی بزرگ‌تر) -->
+    <!-- نوار ناوبری اصلی سایت -->
     <header class="bg-white/95 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
 
@@ -67,7 +101,7 @@
                         <i class="fa-solid fa-bars"></i>
                     </button>
 
-                    <!-- لوگو (بزرگ‌تر و واضح‌تر) -->
+                    <!-- لوگو -->
                     <a href="{% url 'product_list' %}" class="flex items-center group whitespace-nowrap shrink-0 py-1">
                         <img src="{% static 'images/logo.png' %}"
                              alt="KidoMarket | کیدو مارکت"
@@ -227,8 +261,8 @@
                 </div>
             </div>
 
-            <!-- نوار جستجوی ثابت زیر هدر ویژه موبایل -->
-            <div class="md:hidden pb-3">
+            <!-- نوار جستجوی ثابت زیر هدر ویژه موبایل (با محو و جمع شدن نرم هنگام اسکرول پایین) -->
+            <div id="mobile-search-strip" class="md:hidden pb-3">
                 <form action="{% url 'product_list' %}" method="get" class="relative flex items-center">
                     <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute right-3.5 pointer-events-none"></i>
                     <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجو"
@@ -469,8 +503,8 @@
         </div>
     </footer>
 
-    <!-- نوار ناوبری ثابت ۴ دکمه‌ای پایین صفحه ویژه موبایل -->
-    <nav aria-label="ناوبری سریع موبایل"
+    <!-- نوار ناوبری ثابت ۴ دکمه‌ای پایین صفحه ویژه موبایل (با محو شدن نرم هنگام اسکرول پایین) -->
+    <nav id="mobile-bottom-nav" aria-label="ناوبری سریع موبایل"
          class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
         <div class="grid grid-cols-4 h-16 max-w-md mx-auto">
 
@@ -521,7 +555,7 @@
         </div>
     </nav>
 
-    <!-- اسکریپت منوی کشویی موبایل و منوهای کشویی دسکتاپ -->
+    <!-- اسکریپت منوی کشویی موبایل، منوهای کشویی دسکتاپ و محو شدن نرم نوارها هنگام اسکرول -->
     <script>
         function toggleMobileSubcat(btn) {
             const group = btn.closest('.mobile-cat-group');
@@ -589,6 +623,63 @@
                     document.querySelectorAll('.desktop-dropdown .dropdown-panel').forEach(p => {
                         p.classList.add('hidden');
                     });
+                }
+            });
+
+            // محو شدن نرم نوار جستجوی بالا و نوار ۴ دکمه‌ای پایین هنگام اسکرول در موبایل
+            const searchStrip = document.getElementById('mobile-search-strip');
+            const bottomNav = document.getElementById('mobile-bottom-nav');
+            const chatBox = document.getElementById('kido-chat-box');
+            const searchInput = searchStrip ? searchStrip.querySelector('input[name="q"]') : null;
+
+            let lastScrollY = window.scrollY || 0;
+            let ticking = false;
+
+            function setScrollBarsHidden(hidden) {
+                const isSearchFocused = searchInput && document.activeElement === searchInput;
+                const isChatOpen = chatBox && !chatBox.classList.contains('hidden');
+
+                if (searchStrip) {
+                    searchStrip.classList.toggle('scroll-hidden', hidden && !isSearchFocused);
+                }
+                if (bottomNav) {
+                    bottomNav.classList.toggle('scroll-hidden', hidden && !isChatOpen);
+                }
+            }
+
+            function handleScroll() {
+                if (window.innerWidth >= 768) {
+                    setScrollBarsHidden(false);
+                    lastScrollY = window.scrollY || 0;
+                    ticking = false;
+                    return;
+                }
+
+                const currentY = window.scrollY || 0;
+                const delta = currentY - lastScrollY;
+
+                if (currentY <= 48) {
+                    setScrollBarsHidden(false);
+                } else if (delta > 10 && currentY > 90) {
+                    setScrollBarsHidden(true);
+                } else if (delta < -8) {
+                    setScrollBarsHidden(false);
+                }
+
+                lastScrollY = currentY;
+                ticking = false;
+            }
+
+            window.addEventListener('scroll', function () {
+                if (!ticking) {
+                    window.requestAnimationFrame(handleScroll);
+                    ticking = true;
+                }
+            }, { passive: true });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 768) {
+                    setScrollBarsHidden(false);
                 }
             });
         });
