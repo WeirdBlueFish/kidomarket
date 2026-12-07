@@ -32,32 +32,29 @@
             line-height: 1.75;
         }
 
-        /* محو و جمع شدن نرم نوار جستجوی موبایل در هدر هنگام اسکرول رو به پایین */
+        /* محو شدن نرم نوار جستجوی موبایل بدون تغییر ناگهانی ارتفاع کل صفحه */
         #mobile-search-strip {
-            max-height: 76px;
             opacity: 1;
-            transform: translateY(0);
-            overflow: hidden;
-            transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.22s ease,
-                        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                        padding-bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(0) scaleY(1);
+            transform-origin: top center;
+            will-change: transform, opacity;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.2s ease;
         }
 
         #mobile-search-strip.scroll-hidden {
-            max-height: 0;
             opacity: 0;
-            transform: translateY(-8px);
-            padding-bottom: 0;
+            transform: translateY(-6px) scaleY(0.85);
             pointer-events: none;
         }
 
-        /* محو و جمع شدن نرم نوار ۴ دکمه‌ای پایین موبایل هنگام اسکرول رو به پایین */
+        /* محو و جمع شدن نرم نوار ۴ دکمه‌ای پایین موبایل */
         #mobile-bottom-nav {
             opacity: 1;
             transform: translateY(0);
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.24s ease;
+            will-change: transform, opacity;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.22s ease;
         }
 
         #mobile-bottom-nav.scroll-hidden {
@@ -632,41 +629,37 @@
             const chatBox = document.getElementById('kido-chat-box');
             const searchInput = searchStrip ? searchStrip.querySelector('input[name="q"]') : null;
 
-            let lastScrollY = window.scrollY || 0;
+            let isBarsHidden = false;
             let ticking = false;
 
-            function setScrollBarsHidden(hidden) {
+            function applyBarsState() {
+                if (window.innerWidth >= 768) {
+                    if (searchStrip) searchStrip.classList.remove('scroll-hidden');
+                    if (bottomNav) bottomNav.classList.remove('scroll-hidden');
+                    return;
+                }
+
                 const isSearchFocused = searchInput && document.activeElement === searchInput;
                 const isChatOpen = chatBox && !chatBox.classList.contains('hidden');
 
                 if (searchStrip) {
-                    searchStrip.classList.toggle('scroll-hidden', hidden && !isSearchFocused);
+                    searchStrip.classList.toggle('scroll-hidden', isBarsHidden && !isSearchFocused);
                 }
                 if (bottomNav) {
-                    bottomNav.classList.toggle('scroll-hidden', hidden && !isChatOpen);
+                    bottomNav.classList.toggle('scroll-hidden', isBarsHidden && !isChatOpen);
                 }
             }
 
             function handleScroll() {
-                if (window.innerWidth >= 768) {
-                    setScrollBarsHidden(false);
-                    lastScrollY = window.scrollY || 0;
-                    ticking = false;
-                    return;
+                const currentY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+
+                if (currentY <= 40) {
+                    isBarsHidden = false;
+                } else if (currentY >= 120) {
+                    isBarsHidden = true;
                 }
 
-                const currentY = window.scrollY || 0;
-                const delta = currentY - lastScrollY;
-
-                if (currentY <= 48) {
-                    setScrollBarsHidden(false);
-                } else if (delta > 10 && currentY > 90) {
-                    setScrollBarsHidden(true);
-                } else if (delta < -8) {
-                    setScrollBarsHidden(false);
-                }
-
-                lastScrollY = currentY;
+                applyBarsState();
                 ticking = false;
             }
 
@@ -677,11 +670,7 @@
                 }
             }, { passive: true });
 
-            window.addEventListener('resize', function () {
-                if (window.innerWidth >= 768) {
-                    setScrollBarsHidden(false);
-                }
-            });
+            window.addEventListener('resize', applyBarsState, { passive: true });
         });
     </script>
 
