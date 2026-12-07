@@ -1,82 +1,60 @@
 {% extends "products/base.html" %}
+{% load static %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-5 sm:py-8">
 
     {% if not request.GET.gender and not request.GET.q and not request.GET.category and not selected_child %}
 
-    <!-- ۱. نوار برجسته زیر جستجو در موبایل (مشابه نوار قرمز فیدیبو با رنگ‌بندی کیدو مارکت) -->
+    <!-- ۱. نوار برجسته زیر جستجو -->
     <section class="mb-3 sm:mb-6">
         <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
-           class="w-full rounded-xl sm:rounded-2xl bg-gradient-to-l from-emerald-600 via-teal-600 to-sky-600 hover:brightness-105 text-white px-4 py-2.5 sm:py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold shadow-sm transition">
+           class="w-full rounded-xl sm:rounded-2xl bg-gradient-to-l from-emerald-600 via-teal-600 to-sky-600 hover:brightness-105 text-white px-4 py-2.5 sm:py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium shadow-sm transition">
             <span>پیشنهاد هوشمند سایز و هدیه ۱۵٪ تولد در کیدو مارکت</span>
             <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
     </section>
 
-    <!-- ۲. بنر اسلایدی بزرگ (مشابه بنر آبی وسط صفحه با نقاط نشانگر در پایین) -->
+    <!-- ۲. اسلایدر بنرهای طراحی‌شده (تعویض خودکار + درگ/سوایپ با دست و موس) -->
     <section class="mb-4 sm:mb-7">
-        <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-l from-sky-600 via-teal-500 to-emerald-600 text-white shadow-md min-h-[195px] sm:min-h-[260px] flex items-center">
-            <div class="absolute -top-12 -left-12 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
-            <div class="absolute -bottom-14 right-10 w-56 h-56 rounded-full bg-amber-300/15 blur-2xl pointer-events-none"></div>
+        <div id="hero-carousel"
+             class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-100 shadow-md border border-gray-200/70 select-none cursor-grab active:cursor-grabbing touch-pan-y">
 
-            <!-- اسلاید ۱ -->
-            <div data-hero-slide class="w-full px-5 py-6 sm:px-9 sm:py-8 flex items-center justify-between gap-4">
-                <div class="max-w-md">
-                    <span class="inline-block bg-white/20 text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">
-                        کالکشن جدید ۱ تا ۱۶ سال
-                    </span>
-                    <h1 class="text-lg sm:text-3xl font-extrabold leading-snug mb-1.5">
-                        لباس، جوراب، کیف و کلاه؛ دقیق و راحت
-                    </h1>
-                    <p class="text-xs sm:text-sm text-sky-50 mb-3.5">
-                        انتخاب سایز دقیق بر اساس قد و سن کودک
-                    </p>
-                    <a href="#products-section"
-                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white hover:underline">
-                        <span>اینجا ببینید</span>
-                        <i class="fa-solid fa-arrow-left text-xs"></i>
+            <div id="hero-track" class="flex transition-transform duration-500 ease-out">
+
+                <!-- بنر اول: لباس، جوراب، کیف و کلاه؛ دقیق و راحت -->
+                <div class="w-full shrink-0 relative">
+                    <a href="#products-section" draggable="false" class="block">
+                        <img src="{% static 'images/banner_1.jpg' %}"
+                             alt="لباس، جوراب، کیف و کلاه؛ دقیق و راحت"
+                             draggable="false"
+                             class="w-full h-48 sm:h-64 md:h-80 object-cover object-center pointer-events-none">
                     </a>
                 </div>
-                <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-4xl sm:text-6xl shrink-0">
-                    🧸
-                </div>
-            </div>
 
-            <!-- اسلاید ۲ -->
-            <div data-hero-slide class="hidden w-full px-5 py-6 sm:px-9 sm:py-8 flex items-center justify-between gap-4">
-                <div class="max-w-md">
-                    <span class="inline-block bg-amber-400/30 text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">
-                        هدیه ویژه تولد
-                    </span>
-                    <h2 class="text-lg sm:text-3xl font-extrabold leading-snug mb-1.5">
-                        ۱۵٪ تخفیف تولد در کیدو مارکت
-                    </h2>
-                    <p class="text-xs sm:text-sm text-sky-50 mb-3.5">
-                        تاریخ تولد فرزندتان را در پروفایل ثبت کنید
-                    </p>
+                <!-- بنر دوم: ۱۵٪ تخفیف تولد در کیدو مارکت -->
+                <div class="w-full shrink-0 relative">
                     <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
-                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white hover:underline">
-                        <span>مشاهده پروفایل</span>
-                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                       draggable="false"
+                       class="block">
+                        <img src="{% static 'images/banner_2.jpg' %}"
+                             alt="۱۵٪ تخفیف تولد در کیدو مارکت"
+                             draggable="false"
+                             class="w-full h-48 sm:h-64 md:h-80 object-cover object-center pointer-events-none">
                     </a>
                 </div>
-                <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-4xl sm:text-6xl shrink-0">
-                    🎂
-                </div>
+
             </div>
 
-            <!-- نقاط نشانگر اسلاید در پایین بنر (مشابه تصویر) -->
-            <div class="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5 z-10">
-                <button type="button" onclick="setHeroSlide(0)" aria-label="اسلاید ۱"
-                        data-hero-dot class="h-1.5 w-4 rounded-full bg-white transition-all"></button>
-                <button type="button" onclick="setHeroSlide(1)" aria-label="اسلاید ۲"
-                        data-hero-dot class="h-1.5 w-1.5 rounded-full bg-white/50 transition-all"></button>
+            <!-- نقاط نشانگر اسلاید در پایین بنر -->
+            <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-2 z-10 pointer-events-none">
+                <span data-hero-dot class="h-2 w-5 rounded-full bg-white shadow transition-all"></span>
+                <span data-hero-dot class="h-2 w-2 rounded-full bg-white/60 shadow transition-all"></span>
             </div>
         </div>
     </section>
 
-    <!-- ۳. ردیف کارت‌های دسترسی سریع افقی (مشابه باکس‌های افقی زیر بنر در تصویر) -->
+    <!-- ۳. ردیف کارت‌های دسترسی سریع افقی -->
     <section class="mb-6 sm:mb-8">
         <div class="flex gap-2.5 sm:gap-3.5 overflow-x-auto pb-2">
             <a href="{% url 'product_list' %}?gender=girl#products-section"
@@ -84,7 +62,7 @@
                 <span class="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-child-dress"></i>
                 </span>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-800">دخترانه</span>
+                <span class="text-xs sm:text-sm font-medium text-slate-800">دخترانه</span>
             </a>
 
             <a href="{% url 'product_list' %}?gender=boy#products-section"
@@ -92,7 +70,7 @@
                 <span class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-shirt"></i>
                 </span>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-800">پسرانه</span>
+                <span class="text-xs sm:text-sm font-medium text-slate-800">پسرانه</span>
             </a>
 
             <a href="{% url 'product_list' %}?gender=unisex#products-section"
@@ -100,7 +78,7 @@
                 <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-sparkles"></i>
                 </span>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-800">اسپرت</span>
+                <span class="text-xs sm:text-sm font-medium text-slate-800">اسپرت</span>
             </a>
 
             <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
@@ -108,17 +86,17 @@
                 <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-ruler-combined"></i>
                 </span>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-800">پیشنهاد سایز</span>
+                <span class="text-xs sm:text-sm font-medium text-slate-800">پیشنهاد سایز</span>
             </a>
         </div>
     </section>
 
-    <!-- ۴. قفسه افقی «منتخب‌های تازه» (عنوان راست + «همه <» چپ مشابه تصویر) -->
+    <!-- ۴. قفسه افقی «منتخب‌های تازه» -->
     {% if products %}
     <section class="mb-7 sm:mb-9">
         <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base sm:text-xl font-extrabold text-slate-800">منتخب‌های تازه</h2>
-            <a href="#products-section" class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-emerald-600 hover:text-emerald-700 transition">
+            <h2 class="text-base sm:text-xl font-bold text-slate-800">منتخب‌های تازه</h2>
+            <a href="#products-section" class="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-emerald-600 hover:text-emerald-700 transition">
                 <span>همه</span>
                 <i class="fa-solid fa-chevron-left text-[11px]"></i>
             </a>
@@ -137,16 +115,16 @@
                             <i class="fa-solid fa-image text-3xl"></i>
                         </div>
                     {% endif %}
-                    <span class="absolute top-2 left-2 bg-white/90 backdrop-blur text-slate-700 px-2 py-0.5 rounded-lg text-[10px] font-bold shadow-sm">
+                    <span class="absolute top-2 left-2 bg-white/90 backdrop-blur text-slate-700 px-2 py-0.5 rounded-lg text-[10px] font-medium shadow-sm">
                         {{ product.min_age }}–{{ product.max_age }} سال
                     </span>
                 </a>
                 <div class="p-2.5 sm:p-3 flex flex-col flex-1">
                     <a href="{% url 'product_detail' product.id %}">
-                        <h3 class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-1 group-hover:text-emerald-600 transition">{{ product.name }}</h3>
+                        <h3 class="text-xs sm:text-sm font-medium text-slate-800 line-clamp-1 group-hover:text-emerald-600 transition">{{ product.name }}</h3>
                     </a>
                     <div class="mt-auto pt-2 flex items-center justify-between gap-1">
-                        <span class="text-xs sm:text-sm font-extrabold text-emerald-600">{{ product.price }}</span>
+                        <span class="text-xs sm:text-sm font-bold text-emerald-600">{{ product.price }}</span>
                         <span class="text-[10px] text-slate-400">تومان</span>
                     </div>
                 </div>
@@ -158,10 +136,10 @@
     {% endif %}
 
     <!-- ۵. هدر محصولات + نوار فیلتر یکپارچه -->
-    <div id="products-section" class="scroll-mt-24 mb-5">
+    <div id="products-section" class="scroll-mt-28 mb-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-                <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800">
+                <h2 class="text-lg sm:text-2xl font-bold text-slate-800">
                     {% if current_search %}
                         نتایج جستجو برای «{{ current_search }}»
                     {% elif selected_child %}
@@ -182,7 +160,7 @@
 
             {% if current_search or request.GET.gender or current_category or selected_child %}
                 <a href="{% url 'product_list' %}#products-section"
-                   class="text-xs font-bold text-red-500 hover:text-red-600 bg-red-50/70 px-3 py-1.5 rounded-xl transition">
+                   class="text-xs font-medium text-red-500 hover:text-red-600 bg-red-50/70 px-3 py-1.5 rounded-xl transition">
                     ✕ حذف فیلترها
                 </a>
             {% endif %}
@@ -191,9 +169,9 @@
         <div class="bg-white border border-gray-100 rounded-2xl p-2.5 sm:p-3 shadow-sm flex flex-col gap-2">
             <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
                 <a href="{% url 'product_list' %}#products-section"
-                   class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition
+                   class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition
                    {% if not current_category %}
-                       bg-emerald-600 text-white
+                       bg-emerald-600 text-white font-bold
                    {% else %}
                        bg-slate-50 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700
                    {% endif %}">
@@ -202,9 +180,9 @@
 
                 {% for cat in categories %}
                     <a href="?category={{ cat.id }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}#products-section"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition
+                       class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition
                        {% if current_category == cat.id|stringformat:'s' %}
-                           bg-emerald-600 text-white
+                           bg-emerald-600 text-white font-bold
                        {% else %}
                            bg-slate-50 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700
                        {% endif %}">
@@ -216,9 +194,9 @@
                     <span class="h-5 w-px bg-gray-200 mx-1 shrink-0"></span>
                     {% for child in user_children %}
                         <a href="?child={{ child.id }}#products-section"
-                           class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1
+                           class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition flex items-center gap-1
                            {% if selected_child and selected_child.id == child.id %}
-                               bg-blue-600 text-white
+                               bg-blue-600 text-white font-bold
                            {% else %}
                                bg-blue-50/70 text-blue-700 hover:bg-blue-100
                            {% endif %}">
@@ -232,10 +210,10 @@
             {% for cat in categories %}
                 {% if current_category == cat.id|stringformat:'s' and cat.subcategories.all %}
                     <div class="pt-2 border-t border-gray-100 flex items-center gap-1.5 overflow-x-auto">
-                        <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap ml-1">زیرشاخه‌ها:</span>
+                        <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap ml-1">زیرشاخه‌ها:</span>
                         {% for sub in cat.subcategories.all %}
                             <a href="?category={{ sub.id }}#products-section"
-                               class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white transition">
+                               class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white transition">
                                 {{ sub.name }}
                             </a>
                         {% endfor %}
@@ -263,16 +241,16 @@
 
                 <div class="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1.5">
                     {% if product.gender == 'girl' %}
-                        <span class="bg-pink-100/95 text-pink-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-pink-200">دخترانه</span>
+                        <span class="bg-pink-100/95 text-pink-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-medium shadow-sm border border-pink-200">دخترانه</span>
                     {% elif product.gender == 'boy' %}
-                        <span class="bg-orange-100/95 text-orange-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-orange-200">پسرانه</span>
+                        <span class="bg-orange-100/95 text-orange-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-medium shadow-sm border border-orange-200">پسرانه</span>
                     {% elif product.gender == 'unisex' %}
-                        <span class="bg-sky-100/95 text-sky-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm border border-sky-200">اسپرت</span>
+                        <span class="bg-sky-100/95 text-sky-600 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-medium shadow-sm border border-sky-200">اسپرت</span>
                     {% endif %}
                 </div>
 
                 <div class="absolute top-2 left-2 sm:top-3 sm:left-3">
-                    <span class="bg-white/90 backdrop-blur text-slate-700 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold shadow-sm">
+                    <span class="bg-white/90 backdrop-blur text-slate-700 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-medium shadow-sm">
                         {{ product.min_age }} تا {{ product.max_age }} سال
                     </span>
                 </div>
@@ -280,17 +258,17 @@
 
             <div class="p-3 sm:p-4 flex flex-col flex-1">
                 <a href="{% url 'product_detail' product.id %}">
-                    <h3 class="text-sm sm:text-base font-bold text-slate-800 line-clamp-1 mb-1 group-hover:text-emerald-600 transition">{{ product.name }}</h3>
+                    <h3 class="text-sm sm:text-base font-medium text-slate-800 line-clamp-1 mb-1 group-hover:text-emerald-600 transition">{{ product.name }}</h3>
                 </a>
                 <p class="hidden sm:block text-xs text-gray-500 line-clamp-2 mb-3 leading-relaxed">{{ product.description }}</p>
 
                 <div class="mt-auto pt-2 border-t border-gray-50">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 mb-2.5 sm:mb-3">
-                        <span class="text-[11px] sm:text-xs font-bold text-gray-400">قیمت:</span>
-                        <span class="text-sm sm:text-base font-extrabold text-emerald-600">{{ product.price }} <span class="text-[10px] sm:text-xs text-gray-400 font-normal">تومان</span></span>
+                        <span class="text-[11px] sm:text-xs text-gray-400">قیمت:</span>
+                        <span class="text-sm sm:text-base font-bold text-emerald-600">{{ product.price }} <span class="text-[10px] sm:text-xs text-gray-400 font-normal">تومان</span></span>
                     </div>
 
-                    <a href="{% url 'product_detail' product.id %}" class="w-full flex items-center justify-center gap-1.5 sm:gap-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white font-bold py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm transition">
+                    <a href="{% url 'product_detail' product.id %}" class="w-full flex items-center justify-center gap-1.5 sm:gap-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white font-medium py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm transition">
                         <i class="fa-solid fa-bag-shopping"></i>
                         <span>مشاهده و انتخاب سایز</span>
                     </a>
@@ -301,8 +279,8 @@
         {% empty %}
         <div class="col-span-full py-14 text-center text-gray-500 bg-white rounded-3xl border-2 border-dashed border-gray-200">
             <i class="fa-solid fa-box-open text-5xl mb-3 text-gray-300"></i>
-            <p class="font-bold text-base sm:text-lg text-slate-600">محصولی با این مشخصات یافت نشد.</p>
-            <a href="{% url 'product_list' %}" class="inline-block mt-3 text-sm text-emerald-600 hover:text-emerald-700 font-bold transition">مشاهده همه محصولات ←</a>
+            <p class="font-medium text-base sm:text-lg text-slate-600">محصولی با این مشخصات یافت نشد.</p>
+            <a href="{% url 'product_list' %}" class="inline-block mt-3 text-sm text-emerald-600 hover:text-emerald-700 font-medium transition">مشاهده همه محصولات ←</a>
         </div>
         {% endfor %}
     </div>
@@ -312,19 +290,19 @@
     <div class="flex items-center justify-center gap-2 mb-10 sm:mb-12">
         {% if products.has_previous %}
             <a href="?page={{ products.previous_page_number }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}{% if current_search %}&q={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if selected_child %}&child={{ selected_child.id }}{% endif %}#products-section"
-               class="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 text-xs sm:text-sm font-bold transition">
+               class="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 text-xs sm:text-sm font-medium transition">
                 قبلی
             </a>
         {% endif %}
 
         {% for num in products.paginator.page_range %}
             {% if products.number == num %}
-                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center shadow-sm">
+                <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center shadow-sm">
                     {{ num }}
                 </span>
             {% else %}
                 <a href="?page={{ num }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}{% if current_search %}&q={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if selected_child %}&child={{ selected_child.id }}{% endif %}#products-section"
-                   class="w-9 h-9 rounded-xl bg-white border border-gray-200 text-slate-600 hover:border-emerald-400 hover:text-emerald-600 text-xs sm:text-sm font-bold flex items-center justify-center transition">
+                   class="w-9 h-9 rounded-xl bg-white border border-gray-200 text-slate-600 hover:border-emerald-400 hover:text-emerald-600 text-xs sm:text-sm font-medium flex items-center justify-center transition">
                     {{ num }}
                 </a>
             {% endif %}
@@ -332,7 +310,7 @@
 
         {% if products.has_next %}
             <a href="?page={{ products.next_page_number }}{% if request.GET.gender %}&gender={{ request.GET.gender }}{% endif %}{% if current_search %}&q={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if selected_child %}&child={{ selected_child.id }}{% endif %}#products-section"
-               class="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 text-xs sm:text-sm font-bold transition">
+               class="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 text-xs sm:text-sm font-medium transition">
                 بعدی
             </a>
         {% endif %}
@@ -346,14 +324,14 @@
                 🎂
             </div>
             <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-800">هدیه ویژه تولد فرزند شما در کیدو مارکت!</h3>
+                <h3 class="text-base sm:text-lg font-bold text-slate-800">هدیه ویژه تولد فرزند شما در کیدو مارکت!</h3>
                 <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                    با ثبت اطلاعات فرزندتان در حساب کاربری، هم سایز دقیق لباس‌ها نمایش داده می‌شود و هم در ایام تولدش <strong>۱۵٪ تخفیف ویژه</strong> می‌گیرید.
+                    با ثبت اطلاعات فرزندتان در حساب کاربری، هم سایز دقیق لباس‌ها نمایش داده می‌شود و هم در ایام تولدش <strong class="font-bold">۱۵٪ تخفیف ویژه</strong> می‌گیرید.
                 </p>
             </div>
         </div>
         <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
-           class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition whitespace-nowrap shrink-0">
+           class="bg-amber-500 hover:bg-amber-600 text-white font-medium text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition whitespace-nowrap shrink-0">
             {% if user.is_authenticated %}تکمیل اطلاعات فرزندان{% else %}ثبت‌نام و ثبت فرزند{% endif %}
         </a>
     </section>
@@ -361,24 +339,137 @@
 </div>
 
 <script>
-    function setHeroSlide(index) {
-        const slides = document.querySelectorAll('[data-hero-slide]');
+    document.addEventListener('DOMContentLoaded', function () {
+        const carousel = document.getElementById('hero-carousel');
+        const track = document.getElementById('hero-track');
         const dots = document.querySelectorAll('[data-hero-dot]');
-        if (!slides.length) return;
+        if (!carousel || !track) return;
 
-        slides.forEach((slide, i) => {
-            slide.classList.toggle('hidden', i !== index);
-        });
+        const slideCount = track.children.length;
+        let currentIndex = 0;
+        let startX = 0;
+        let currentDeltaX = 0;
+        let isDragging = false;
+        let didDrag = false;
+        let autoTimer = null;
 
-        dots.forEach((dot, i) => {
-            if (i === index) {
-                dot.classList.remove('w-1.5', 'bg-white/50');
-                dot.classList.add('w-4', 'bg-white');
-            } else {
-                dot.classList.remove('w-4', 'bg-white');
-                dot.classList.add('w-1.5', 'bg-white/50');
+        function applyTransform(withTransition = true) {
+            track.style.transition = withTransition ? 'transform 450ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+            // در حالت RTL، اسلاید اول در index 0 و اسلاید دوم در index 1 با مثبت یا منفی بسته به جهت مرورگر جابه‌جا می‌شود؛
+            // برای اطمینان از حرکت دقیق در همه مرورگرهای RTL، درصد را از روی getComputedStyle جهت محاسبه می‌کنیم:
+            const isRtl = getComputedStyle(track).direction === 'rtl';
+            const sign = isRtl ? 1 : -1;
+            track.style.transform = `translateX(${sign * currentIndex * 100}%)`;
+
+            dots.forEach((dot, i) => {
+                if (i === currentIndex) {
+                    dot.classList.remove('w-2', 'bg-white/60');
+                    dot.classList.add('w-5', 'bg-white');
+                } else {
+                    dot.classList.remove('w-5', 'bg-white');
+                    dot.classList.add('w-2', 'bg-white/60');
+                }
+            });
+        }
+
+        function goToSlide(index) {
+            currentIndex = ((index % slideCount) + slideCount) % slideCount;
+            applyTransform(true);
+        }
+
+        function startAutoplay() {
+            stopAutoplay();
+            autoTimer = setInterval(() => {
+                goToSlide(currentIndex + 1);
+            }, 5000);
+        }
+
+        function stopAutoplay() {
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
             }
+        }
+
+        function onDragStart(clientX) {
+            isDragging = true;
+            didDrag = false;
+            startX = clientX;
+            currentDeltaX = 0;
+            track.style.transition = 'none';
+            stopAutoplay();
+        }
+
+        function onDragMove(clientX) {
+            if (!isDragging) return;
+            currentDeltaX = clientX - startX;
+            if (Math.abs(currentDeltaX) > 8) {
+                didDrag = true;
+            }
+            const width = carousel.offsetWidth || 1;
+            const isRtl = getComputedStyle(track).direction === 'rtl';
+            const sign = isRtl ? 1 : -1;
+            const offsetPercent = (currentDeltaX / width) * 100;
+            track.style.transform = `translateX(${sign * currentIndex * 100 + offsetPercent}%)`;
+        }
+
+        function onDragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            const threshold = (carousel.offsetWidth || 200) * 0.18;
+
+            if (Math.abs(currentDeltaX) > threshold) {
+                // در RTL کشیدن به راست یعنی رفتن به اسلاید قبلی و کشیدن به چپ یعنی اسلاید بعدی
+                const isRtl = getComputedStyle(track).direction === 'rtl';
+                if (currentDeltaX < 0) {
+                    goToSlide(isRtl ? currentIndex + 1 : currentIndex - 1);
+                } else {
+                    goToSlide(isRtl ? currentIndex - 1 : currentIndex + 1);
+                }
+            } else {
+                applyTransform(true);
+            }
+
+            startAutoplay();
+        }
+
+        // رویدادهای لمسی موبایل
+        carousel.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) onDragStart(e.touches[0].clientX);
+        }, { passive: true });
+
+        carousel.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1) onDragMove(e.touches[0].clientX);
+        }, { passive: true });
+
+        carousel.addEventListener('touchend', onDragEnd);
+
+        // رویدادهای موس در دسکتاپ
+        carousel.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            onDragStart(e.clientX);
         });
-    }
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            onDragMove(e.clientX);
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isDragging) onDragEnd();
+        });
+
+        // جلوگیری از باز شدن ناخواسته لینک بعد از درگ کردن موس
+        carousel.addEventListener('click', (e) => {
+            if (didDrag) {
+                e.preventDefault();
+                e.stopPropagation();
+                didDrag = false;
+            }
+        }, true);
+
+        applyTransform(false);
+        startAutoplay();
+    });
 </script>
 {% endblock %}
