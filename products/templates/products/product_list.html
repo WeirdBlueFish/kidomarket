@@ -1,100 +1,126 @@
 {% extends "products/base.html" %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+<div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-5 sm:py-8">
 
-    <!-- ۱. بنر کشیده سبک فیدیبو (جایگزین متن بلند تیتر) -->
     {% if not request.GET.gender and not request.GET.q and not request.GET.category and not selected_child %}
-    <section class="mb-5 sm:mb-7">
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-600 via-teal-500 to-sky-500 shadow-md border border-emerald-500/20">
-            <div class="absolute -top-14 -left-14 w-48 h-48 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
-            <div class="absolute -bottom-16 right-12 w-60 h-60 rounded-full bg-amber-300/15 blur-2xl pointer-events-none"></div>
 
-            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-6 sm:px-8 sm:py-8">
-                <div class="flex items-center gap-4 text-center sm:text-right flex-col sm:flex-row">
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-sm">
-                        🧸
-                    </div>
-                    <div>
-                        <span class="inline-block bg-white/20 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">
-                            کالکشن جدید ۱ تا ۱۶ سال
-                        </span>
-                        <p class="text-sm sm:text-lg font-extrabold text-white leading-snug">
-                            پیشنهاد هوشمند سایز و هدیه ۱۵٪ تولد در کیدو مارکت
-                        </p>
-                    </div>
-                </div>
+    <!-- ۱. نوار برجسته زیر جستجو در موبایل (مشابه نوار قرمز فیدیبو با رنگ‌بندی کیدو مارکت) -->
+    <section class="mb-3 sm:mb-6">
+        <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+           class="w-full rounded-xl sm:rounded-2xl bg-gradient-to-l from-emerald-600 via-teal-600 to-sky-600 hover:brightness-105 text-white px-4 py-2.5 sm:py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold shadow-sm transition">
+            <span>پیشنهاد هوشمند سایز و هدیه ۱۵٪ تولد در کیدو مارکت</span>
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+        </a>
+    </section>
 
-                <div class="flex items-center gap-2.5 shrink-0">
+    <!-- ۲. بنر اسلایدی بزرگ (مشابه بنر آبی وسط صفحه با نقاط نشانگر در پایین) -->
+    <section class="mb-4 sm:mb-7">
+        <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-l from-sky-600 via-teal-500 to-emerald-600 text-white shadow-md min-h-[195px] sm:min-h-[260px] flex items-center">
+            <div class="absolute -top-12 -left-12 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+            <div class="absolute -bottom-14 right-10 w-56 h-56 rounded-full bg-amber-300/15 blur-2xl pointer-events-none"></div>
+
+            <!-- اسلاید ۱ -->
+            <div data-hero-slide class="w-full px-5 py-6 sm:px-9 sm:py-8 flex items-center justify-between gap-4">
+                <div class="max-w-md">
+                    <span class="inline-block bg-white/20 text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">
+                        کالکشن جدید ۱ تا ۱۶ سال
+                    </span>
+                    <h1 class="text-lg sm:text-3xl font-extrabold leading-snug mb-1.5">
+                        لباس، جوراب، کیف و کلاه؛ دقیق و راحت
+                    </h1>
+                    <p class="text-xs sm:text-sm text-sky-50 mb-3.5">
+                        انتخاب سایز دقیق بر اساس قد و سن کودک
+                    </p>
                     <a href="#products-section"
-                       class="bg-white text-emerald-700 hover:bg-emerald-50 font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-sm transition">
-                        مشاهده کالکشن ←
+                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white hover:underline">
+                        <span>اینجا ببینید</span>
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
                     </a>
-                    {% if user.is_authenticated %}
-                        <a href="{% url 'accounts:profile' %}"
-                           class="bg-slate-900/25 hover:bg-slate-900/35 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-                            سایز فرزندان
-                        </a>
-                    {% else %}
-                        <a href="{% url 'accounts:login' %}"
-                           class="bg-slate-900/25 hover:bg-slate-900/35 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-                            ثبت‌نام
-                        </a>
-                    {% endif %}
                 </div>
+                <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-4xl sm:text-6xl shrink-0">
+                    🧸
+                </div>
+            </div>
+
+            <!-- اسلاید ۲ -->
+            <div data-hero-slide class="hidden w-full px-5 py-6 sm:px-9 sm:py-8 flex items-center justify-between gap-4">
+                <div class="max-w-md">
+                    <span class="inline-block bg-amber-400/30 text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">
+                        هدیه ویژه تولد
+                    </span>
+                    <h2 class="text-lg sm:text-3xl font-extrabold leading-snug mb-1.5">
+                        ۱۵٪ تخفیف تولد در کیدو مارکت
+                    </h2>
+                    <p class="text-xs sm:text-sm text-sky-50 mb-3.5">
+                        تاریخ تولد فرزندتان را در پروفایل ثبت کنید
+                    </p>
+                    <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white hover:underline">
+                        <span>مشاهده پروفایل</span>
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                    </a>
+                </div>
+                <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-4xl sm:text-6xl shrink-0">
+                    🎂
+                </div>
+            </div>
+
+            <!-- نقاط نشانگر اسلاید در پایین بنر (مشابه تصویر) -->
+            <div class="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5 z-10">
+                <button type="button" onclick="setHeroSlide(0)" aria-label="اسلاید ۱"
+                        data-hero-dot class="h-1.5 w-4 rounded-full bg-white transition-all"></button>
+                <button type="button" onclick="setHeroSlide(1)" aria-label="اسلاید ۲"
+                        data-hero-dot class="h-1.5 w-1.5 rounded-full bg-white/50 transition-all"></button>
             </div>
         </div>
     </section>
 
-    <!-- ۲. دسترسی سریع (۴ کارت سبک) -->
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 mb-6 sm:mb-8">
-        <a href="{% url 'product_list' %}?gender=girl#products-section"
-           class="group bg-white hover:bg-pink-50/50 border border-gray-100 hover:border-pink-200 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between shadow-sm transition">
-            <div>
-                <div class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-pink-600 transition">دخترانه</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">ست، پیراهن و اکسسوری</div>
-            </div>
-            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-pink-50 flex items-center justify-center text-lg sm:text-xl">👧</span>
-        </a>
+    <!-- ۳. ردیف کارت‌های دسترسی سریع افقی (مشابه باکس‌های افقی زیر بنر در تصویر) -->
+    <section class="mb-6 sm:mb-8">
+        <div class="flex gap-2.5 sm:gap-3.5 overflow-x-auto pb-2">
+            <a href="{% url 'product_list' %}?gender=girl#products-section"
+               class="shrink-0 w-28 sm:w-36 rounded-2xl bg-white hover:bg-pink-50/60 border border-gray-200/80 hover:border-pink-200 p-3 flex flex-col items-center justify-center gap-2 shadow-sm transition">
+                <span class="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-child-dress"></i>
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-800">دخترانه</span>
+            </a>
 
-        <a href="{% url 'product_list' %}?gender=boy#products-section"
-           class="group bg-white hover:bg-orange-50/50 border border-gray-100 hover:border-orange-200 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between shadow-sm transition">
-            <div>
-                <div class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-orange-600 transition">پسرانه</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">تیشرت، شلوار و ست</div>
-            </div>
-            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-50 flex items-center justify-center text-lg sm:text-xl">👦</span>
-        </a>
+            <a href="{% url 'product_list' %}?gender=boy#products-section"
+               class="shrink-0 w-28 sm:w-36 rounded-2xl bg-white hover:bg-orange-50/60 border border-gray-200/80 hover:border-orange-200 p-3 flex flex-col items-center justify-center gap-2 shadow-sm transition">
+                <span class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-shirt"></i>
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-800">پسرانه</span>
+            </a>
 
-        <a href="{% url 'product_list' %}?gender=unisex#products-section"
-           class="group bg-white hover:bg-sky-50/50 border border-gray-100 hover:border-sky-200 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between shadow-sm transition">
-            <div>
-                <div class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-sky-600 transition">اسپرت</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">مناسب دختر و پسر</div>
-            </div>
-            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-50 flex items-center justify-center text-lg sm:text-xl">✨</span>
-        </a>
+            <a href="{% url 'product_list' %}?gender=unisex#products-section"
+               class="shrink-0 w-28 sm:w-36 rounded-2xl bg-white hover:bg-sky-50/60 border border-gray-200/80 hover:border-sky-200 p-3 flex flex-col items-center justify-center gap-2 shadow-sm transition">
+                <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-sparkles"></i>
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-800">اسپرت</span>
+            </a>
 
-        <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
-           class="group bg-white hover:bg-emerald-50/50 border border-gray-100 hover:border-emerald-200 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between shadow-sm transition">
-            <div>
-                <div class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-emerald-600 transition">پیشنهاد سایز</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">بر اساس قد و سن کودک</div>
-            </div>
-            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-lg sm:text-xl">📏</span>
-        </a>
+            <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+               class="shrink-0 w-28 sm:w-36 rounded-2xl bg-white hover:bg-emerald-50/60 border border-gray-200/80 hover:border-emerald-200 p-3 flex flex-col items-center justify-center gap-2 shadow-sm transition">
+                <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-ruler-combined"></i>
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-800">پیشنهاد سایز</span>
+            </a>
+        </div>
     </section>
 
-    <!-- قفسه افقی تازه‌ترین‌ها (الهام‌گرفته از چیدمان قفسه‌ای فیدیبو) -->
+    <!-- ۴. قفسه افقی «منتخب‌های تازه» (عنوان راست + «همه <» چپ مشابه تصویر) -->
     {% if products %}
     <section class="mb-7 sm:mb-9">
         <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-6 rounded-full bg-emerald-500 inline-block"></span>
-                <h2 class="text-base sm:text-xl font-extrabold text-slate-800">تازه‌ترین‌های کیدو مارکت</h2>
-            </div>
-            <a href="#products-section" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 transition">
-                مشاهده همه ←
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-800">منتخب‌های تازه</h2>
+            <a href="#products-section" class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-emerald-600 hover:text-emerald-700 transition">
+                <span>همه</span>
+                <i class="fa-solid fa-chevron-left text-[11px]"></i>
             </a>
         </div>
 
@@ -131,7 +157,7 @@
     {% endif %}
     {% endif %}
 
-    <!-- ۳. هدر محصولات + نوار فیلتر یکپارچه و جمع‌وجور -->
+    <!-- ۵. هدر محصولات + نوار فیلتر یکپارچه -->
     <div id="products-section" class="scroll-mt-24 mb-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -162,7 +188,6 @@
             {% endif %}
         </div>
 
-        <!-- نوار فیلتر یکپارچه: دسته‌ها + فرزندان کاربر -->
         <div class="bg-white border border-gray-100 rounded-2xl p-2.5 sm:p-3 shadow-sm flex flex-col gap-2">
             <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
                 <a href="{% url 'product_list' %}#products-section"
@@ -204,7 +229,6 @@
                 {% endif %}
             </div>
 
-            <!-- زیرشاخه‌های دسته انتخاب‌شده (فقط وقتی دسته‌ای انتخاب شده باشد) -->
             {% for cat in categories %}
                 {% if current_category == cat.id|stringformat:'s' and cat.subcategories.all %}
                     <div class="pt-2 border-t border-gray-100 flex items-center gap-1.5 overflow-x-auto">
@@ -221,7 +245,7 @@
         </div>
     </div>
 
-    <!-- ۴. گرید کارت‌های محصول -->
+    <!-- ۶. گرید کارت‌های محصول -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8 sm:mb-10">
         {% for product in products %}
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col group">
@@ -283,7 +307,7 @@
         {% endfor %}
     </div>
 
-    <!-- ۵. صفحه‌بندی -->
+    <!-- ۷. صفحه‌بندی -->
     {% if products.has_other_pages %}
     <div class="flex items-center justify-center gap-2 mb-10 sm:mb-12">
         {% if products.has_previous %}
@@ -315,7 +339,7 @@
     </div>
     {% endif %}
 
-    <!-- ۶. بنر تخفیف تولد در پایین صفحه -->
+    <!-- ۸. بنر تخفیف تولد در پایین صفحه -->
     <section class="rounded-3xl bg-gradient-to-l from-amber-50 via-orange-50/70 to-pink-50 border border-amber-200/70 p-5 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-3.5 sm:gap-4 text-center sm:text-right flex-col sm:flex-row">
             <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl sm:text-3xl shrink-0">
@@ -335,4 +359,26 @@
     </section>
 
 </div>
+
+<script>
+    function setHeroSlide(index) {
+        const slides = document.querySelectorAll('[data-hero-slide]');
+        const dots = document.querySelectorAll('[data-hero-dot]');
+        if (!slides.length) return;
+
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('hidden', i !== index);
+        });
+
+        dots.forEach((dot, i) => {
+            if (i === index) {
+                dot.classList.remove('w-1.5', 'bg-white/50');
+                dot.classList.add('w-4', 'bg-white');
+            } else {
+                dot.classList.remove('w-4', 'bg-white');
+                dot.classList.add('w-1.5', 'bg-white/50');
+            }
+        });
+    }
+</script>
 {% endblock %}
