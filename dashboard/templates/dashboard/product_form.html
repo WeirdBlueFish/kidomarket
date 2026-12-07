@@ -3,20 +3,20 @@
 {% block title %}{% if is_edit %}ویرایش محصول{% else %}افزودن محصول جدید{% endif %}{% endblock %}
 
 {% block dashboard_content %}
-<div class="max-w-4xl mx-auto bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-gray-100">
+<div class="max-w-4xl mx-auto bg-[#fffdf9] p-5 sm:p-6 md:p-8 rounded-3xl shadow-sm border border-amber-900/15">
 
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8 border-b border-gray-100 pb-4">
-        <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8 border-b border-amber-900/10 pb-4">
+        <h2 class="text-lg sm:text-2xl font-extrabold text-stone-800">
             {% if is_edit %}✏️ ویرایش محصول{% else %}➕ افزودن محصول جدید{% endif %}
         </h2>
         <a href="{% url 'dashboard_product_list' %}"
-           class="text-xs sm:text-sm text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 rounded-xl font-bold transition">
+           class="text-xs sm:text-sm text-stone-700 hover:text-stone-900 bg-amber-50 hover:bg-amber-100/80 border border-amber-900/15 px-3.5 py-2 rounded-xl font-bold transition">
             بازگشت به لیست ⮌
         </a>
     </div>
 
     <form method="post" enctype="multipart/form-data"
-          class="flex flex-col gap-6 [&_label]:block [&_label]:font-bold [&_label]:text-slate-700 [&_label]:text-sm [&_label]:mb-2 [&_input]:w-full [&_input]:p-3 [&_input]:rounded-xl [&_input]:border [&_input]:border-gray-300 [&_input]:bg-white [&_input]:focus:border-emerald-500 [&_input]:focus:ring-0 [&_input]:outline-none [&_input]:transition [&_textarea]:w-full [&_textarea]:p-3 [&_textarea]:rounded-xl [&_textarea]:border [&_textarea]:border-gray-300 [&_textarea]:bg-white [&_textarea]:focus:border-emerald-500 [&_textarea]:focus:ring-0 [&_textarea]:outline-none [&_textarea]:transition [&_select]:w-full [&_select]:p-3 [&_select]:rounded-xl [&_select]:border [&_select]:border-gray-300 [&_select]:bg-white [&_select]:focus:border-emerald-500 [&_select]:focus:ring-0 [&_select]:outline-none [&_select]:transition">
+          class="flex flex-col gap-6 [&_label]:block [&_label]:font-bold [&_label]:text-stone-700 [&_label]:text-xs [&_label]:sm:text-sm [&_label]:mb-2 [&_input]:w-full [&_input]:p-3 [&_input]:rounded-xl [&_input]:border [&_input]:border-amber-900/20 [&_input]:bg-white [&_input]:text-stone-800 [&_input]:focus:border-amber-500 [&_input]:focus:ring-0 [&_input]:outline-none [&_input]:transition [&_textarea]:w-full [&_textarea]:p-3 [&_textarea]:rounded-xl [&_textarea]:border [&_textarea]:border-amber-900/20 [&_textarea]:bg-white [&_textarea]:text-stone-800 [&_textarea]:focus:border-amber-500 [&_textarea]:focus:ring-0 [&_textarea]:outline-none [&_textarea]:transition [&_select]:w-full [&_select]:p-3 [&_select]:rounded-xl [&_select]:border [&_select]:border-amber-900/20 [&_select]:bg-white [&_select]:text-stone-800 [&_select]:focus:border-amber-500 [&_select]:focus:ring-0 [&_select]:outline-none [&_select]:transition">
         {% csrf_token %}
 
         {% if form.non_field_errors %}
@@ -27,16 +27,16 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {% for field in form %}
-                <div class="{% if field.name == 'description' or field.name == 'image' %}md:col-span-2{% endif %} bg-slate-50 p-4 rounded-xl border border-gray-100">
+                <div class="{% if field.name == 'description' or field.name == 'image' %}md:col-span-2{% endif %} bg-amber-50/50 p-4 rounded-2xl border border-amber-900/10">
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
 
                     {% if field.help_text %}
-                        <p class="text-[11px] text-slate-400 mt-1.5">{{ field.help_text|safe }}</p>
+                        <p class="text-[11px] text-stone-500 mt-1.5">{{ field.help_text|safe }}</p>
                     {% endif %}
 
                     {% if field.errors %}
-                        <div class="text-red-500 text-xs sm:text-sm font-bold mt-2 px-1">
+                        <div class="text-red-600 text-xs sm:text-sm font-bold mt-2 px-1">
                             {{ field.errors|striptags }}
                         </div>
                     {% endif %}
@@ -44,9 +44,9 @@
             {% endfor %}
         </div>
 
-        <div class="border-t border-gray-100 pt-6 flex justify-end">
+        <div class="border-t border-amber-900/10 pt-6 flex justify-end">
             <button type="submit"
-                    class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-8 rounded-xl transition shadow-sm text-sm sm:text-base cursor-pointer">
+                    class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-8 rounded-xl transition shadow-sm text-xs sm:text-base cursor-pointer">
                 ذخیره محصول در کی‌دو مارکت
             </button>
         </div>
