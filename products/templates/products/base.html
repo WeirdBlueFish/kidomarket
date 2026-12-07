@@ -32,29 +32,34 @@
             line-height: 1.75;
         }
 
-        /* محو شدن نرم نوار جستجوی موبایل بدون تغییر ناگهانی ارتفاع کل صفحه */
+       /* محو و جمع شدن کامل نوار جستجوی موبایل بدون باقی ماندن کادر سفید */
         #mobile-search-strip {
+            max-height: 76px;
             opacity: 1;
-            transform: translateY(0) scaleY(1);
-            transform-origin: top center;
-            will-change: transform, opacity;
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.2s ease;
+            transform: translateY(0);
+            overflow: hidden;
+            will-change: max-height, opacity, transform;
+            transition: max-height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        padding-bottom 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.18s ease,
+                        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         #mobile-search-strip.scroll-hidden {
+            max-height: 0;
+            padding-bottom: 0;
             opacity: 0;
-            transform: translateY(-6px) scaleY(0.85);
+            transform: translateY(-6px);
             pointer-events: none;
         }
 
-        /* محو و جمع شدن نرم نوار ۴ دکمه‌ای پایین موبایل */
+        /* محو و بازگشت نرم نوار ۴ دکمه‌ای پایین موبایل */
         #mobile-bottom-nav {
             opacity: 1;
             transform: translateY(0);
             will-change: transform, opacity;
-            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.22s ease;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.2s ease;
         }
 
         #mobile-bottom-nav.scroll-hidden {
@@ -630,6 +635,8 @@
             const searchInput = searchStrip ? searchStrip.querySelector('input[name="q"]') : null;
 
             let isBarsHidden = false;
+            let lastY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+            let upwardAccumulator = 0;
             let ticking = false;
 
             function applyBarsState() {
@@ -652,13 +659,24 @@
 
             function handleScroll() {
                 const currentY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+                const delta = currentY - lastY;
 
-                if (currentY <= 40) {
+                if (currentY <= 35) {
                     isBarsHidden = false;
-                } else if (currentY >= 120) {
-                    isBarsHidden = true;
+                    upwardAccumulator = 0;
+                } else if (delta > 4) {
+                    upwardAccumulator = 0;
+                    if (currentY > 110) {
+                        isBarsHidden = true;
+                    }
+                } else if (delta < -1) {
+                    upwardAccumulator += Math.abs(delta);
+                    if (upwardAccumulator >= 14) {
+                        isBarsHidden = false;
+                    }
                 }
 
+                lastY = currentY;
                 applyBarsState();
                 ticking = false;
             }
