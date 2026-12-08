@@ -150,7 +150,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (isOpen) {
             updateBadge(0);
-            chatInput.focus();
             fetchMessages(true);
         }
     }
@@ -224,7 +223,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } finally {
             chatInput.disabled = false;
-            chatInput.focus();
         }
     });
 
