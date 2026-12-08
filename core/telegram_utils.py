@@ -1,3 +1,4 @@
+import json
 import threading
 import requests
 from django.conf import settings
@@ -87,14 +88,10 @@ def post_product_to_channel(product):
     if not channel_id:
         return
 
-    # استخراج سایزهای موجود محصول
     available_sizes = [s.name for s in product.sizes.filter(stock__gt=0)]
     sizes_text = "، ".join(available_sizes) if available_sizes else "مشاهده در سایت"
 
-    # لینک صفحه محصول
     product_url = f"{settings.SITE_URL}/products/{product.id}"
-
-    # خلاصه توضیحات (حداکثر ۱۸۰ کاراکتر برای خوانایی در کانال)
     short_desc = (product.description[:180] + '...') if len(product.description) > 180 else product.description
 
     caption = (
@@ -107,21 +104,18 @@ def post_product_to_channel(product):
         f"👇 برای دیدن عکس‌های بیشتر و ثبت سفارش کلیک کنید:"
     )
 
-    import json
     reply_markup = json.dumps({
         'inline_keyboard': [[
             {'text': '🛒 مشاهده و خرید آنلاین', 'url': product_url}
         ]]
     })
 
-    # پیدا کردن اولین عکس (گالری یا عکس اصلی)
     first_gallery = product.images.first()
     image_field = first_gallery.image if first_gallery else product.image
 
     def _publish():
         if image_field:
             img_url = image_field.url
-            # اگر عکس روی فضای ابری (لینک کامل https) باشد مستقیم می‌فرستیم
             if img_url.startswith('http'):
                 payload = {
                     'chat_id': channel_id,
@@ -132,7 +126,6 @@ def post_product_to_channel(product):
                 }
                 _send_request('sendPhoto', payload)
             else:
-                # حالت لوکال: ارسال فایل عکس از دیسک
                 try:
                     with open(image_field.path, 'rb') as f:
                         payload = {
@@ -154,6 +147,7 @@ def post_product_to_channel(product):
             _send_request('sendMessage', payload)
 
     run_async(_publish)
+
 
 def send_support_message_to_admin(chat_msg):
     """
