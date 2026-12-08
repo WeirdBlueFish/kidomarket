@@ -94,7 +94,7 @@
                     <tr class="hover:bg-amber-50/40 transition duration-150">
                         <td class="p-3.5 sm:p-4">
                             {% if item.product %}
-                                <a href="{{ item.product.get_absolute_url }}" target="_blank" rel="noopener noreferrer"
+                                <a href="{% url 'product_detail' item.product.pk %}" target="_blank" rel="noopener noreferrer"
                                    class="inline-flex items-center gap-1.5 font-bold text-stone-800 hover:text-amber-700 transition text-xs sm:text-sm group">
                                     <span class="underline decoration-amber-500/50 underline-offset-4 group-hover:decoration-amber-600">{{ item.product.name }}</span>
                                     <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-amber-600 opacity-80 group-hover:opacity-100"></i>
