@@ -1,20 +1,36 @@
 {% extends "products/base.html" %}
 
+{% block title %}سبد خرید شما | کیدو مارکت{% endblock %}
+
 {% block content %}
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-    
-    <div class="flex items-center gap-3 mb-8">
-        <i class="fa-solid fa-cart-shopping text-3xl text-emerald-500"></i>
-        <h1 class="text-2xl md:text-3xl font-bold text-slate-800">سبد خرید شما</h1>
+<div class="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8 md:py-12 font-['Vazirmatn']" dir="rtl">
+
+    <!-- هدر صفحه -->
+    <div class="flex items-center justify-between gap-3 mb-6 sm:mb-8">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-100 border border-amber-900/15 text-amber-900 flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fa-solid fa-cart-shopping text-xl sm:text-2xl"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-stone-900 truncate">سبد خرید شما</h1>
+                <p class="text-xs text-stone-600 mt-0.5">بررسی اقلام، سایزها و تکمیل سفارش</p>
+            </div>
+        </div>
+
+        {% if cart|length > 0 %}
+            <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100/90 text-amber-950 border border-amber-900/15 shrink-0">
+                {{ cart|length }} قلم
+            </span>
+        {% endif %}
     </div>
 
     {% if messages %}
         <div class="mb-6 flex flex-col gap-2">
             {% for message in messages %}
-                <div class="p-4 rounded-2xl text-sm font-bold border
-                    {% if message.tags == 'warning' %}bg-amber-50 text-amber-700 border-amber-200
+                <div class="p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm font-bold border
+                    {% if message.tags == 'warning' %}bg-amber-50 text-amber-950 border-amber-900/20
                     {% elif message.tags == 'error' %}bg-red-50 text-red-700 border-red-200
-                    {% else %}bg-emerald-50 text-emerald-700 border-emerald-200{% endif %}">
+                    {% else %}bg-emerald-50 text-emerald-800 border-emerald-200{% endif %}">
                     {{ message }}
                 </div>
             {% endfor %}
@@ -22,70 +38,90 @@
     {% endif %}
 
     {% if cart|length > 0 %}
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
+
             <!-- لیست اقلام سبد خرید (بخش راست) -->
-            <div class="lg:col-span-2 bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-                <div class="hidden md:grid grid-cols-12 gap-4 bg-slate-50 p-4 border-b border-gray-100 text-sm font-bold text-slate-500">
+            <div class="lg:col-span-2 bg-[#fffdf9] rounded-3xl border border-amber-900/15 shadow-sm overflow-hidden">
+                <div class="hidden md:grid grid-cols-12 gap-4 bg-amber-50/80 p-4 border-b border-amber-900/10 text-xs lg:text-sm font-bold text-stone-700">
                     <div class="col-span-6">محصول</div>
                     <div class="col-span-2 text-center">تعداد</div>
                     <div class="col-span-3 text-center">قیمت کل</div>
                     <div class="col-span-1 text-center">حذف</div>
                 </div>
 
-                <div class="divide-y divide-gray-100">
+                <div class="divide-y divide-amber-900/10">
                     {% for item in cart %}
-                    <div class="p-4 md:p-6 flex flex-col md:grid md:grid-cols-12 md:items-center gap-4 hover:bg-slate-50 transition duration-150">
-                        <div class="col-span-6 flex gap-4 items-center">
-                            <a href="{{ item.product.get_absolute_url }}" class="w-20 h-24 shrink-0 rounded-xl overflow-hidden border border-gray-100 bg-white block">
+                    <div class="p-4 sm:p-5 md:p-6 flex flex-col md:grid md:grid-cols-12 md:items-center gap-4 hover:bg-amber-50/40 transition duration-150">
+
+                        <!-- تصویر و مشخصات محصول -->
+                        <div class="col-span-6 flex gap-3.5 sm:gap-4 items-start sm:items-center min-w-0">
+                            <a href="{{ item.product.get_absolute_url }}"
+                               class="w-20 h-24 sm:w-22 sm:h-26 shrink-0 rounded-2xl overflow-hidden border border-amber-900/15 bg-white block shadow-2xs">
                                 {% if item.product.images.first %}
                                     <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
                                 {% elif item.product.image %}
                                     <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
                                 {% else %}
-                                    <div class="w-full h-full flex items-center justify-center text-slate-300 text-xl">📷</div>
+                                    <div class="w-full h-full flex items-center justify-center text-stone-300 text-xl bg-amber-50/40">📷</div>
                                 {% endif %}
                             </a>
-                            <div class="flex flex-col">
-                                <a href="{{ item.product.get_absolute_url }}" class="font-bold text-slate-800 hover:text-blue-600 transition text-base md:text-lg line-clamp-2">
+
+                            <div class="flex flex-col min-w-0 flex-1">
+                                <a href="{{ item.product.get_absolute_url }}"
+                                   class="font-bold text-stone-900 hover:text-amber-800 transition text-sm sm:text-base md:text-lg line-clamp-2 leading-snug">
                                     {{ item.product.name }}
                                 </a>
-                                {% if item.size %}
-                                    <span class="text-sm text-gray-500 mt-1 font-bold">سایز: <span class="text-slate-700">{{ item.size.name }}</span></span>
-                                {% endif %}
-                                <span class="text-sm text-gray-400 mt-1">قیمت واحد: {{ item.price }} تومان</span>
+
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-stone-600">
+                                    {% if item.size %}
+                                        <span class="bg-amber-50 border border-amber-900/10 px-2 py-0.5 rounded-lg font-medium text-stone-800">
+                                            سایز: <strong class="font-bold text-amber-950">{{ item.size.name }}</strong>
+                                        </span>
+                                    {% endif %}
+                                    <span class="text-stone-500">قیمت واحد: <strong class="text-stone-700">{{ item.price }}</strong> تومان</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="col-span-2 flex items-center justify-between md:justify-center mt-2 md:mt-0">
-                            <span class="md:hidden text-sm font-bold text-gray-500">تعداد:</span>
-                            <form action="{% url 'cart_update' size_id=item.size.id %}" method="post" class="inline-flex items-center border border-gray-200 rounded-xl bg-slate-50 overflow-hidden">
+                        <!-- کنترل تعداد و دکمه حذف در موبایل -->
+                        <div class="col-span-2 flex items-center justify-between md:justify-center pt-2 md:pt-0 border-t md:border-t-0 border-amber-900/10">
+                            <span class="md:hidden text-xs font-bold text-stone-600">تعداد:</span>
+                            <form action="{% url 'cart_update' size_id=item.size.id %}" method="post"
+                                  class="inline-flex items-center border border-amber-900/20 rounded-xl bg-amber-50/60 overflow-hidden shadow-2xs">
                                 {% csrf_token %}
-                                <button type="submit" name="action" value="increase" class="px-3 py-1.5 text-slate-700 hover:bg-blue-600 hover:text-white font-bold transition">
+                                <button type="submit" name="action" value="increase"
+                                        class="px-3 py-1.5 text-stone-800 hover:bg-amber-500 hover:text-white font-bold transition cursor-pointer">
                                     +
                                 </button>
-                                <span class="px-3 py-1.5 font-bold text-slate-800 text-sm bg-white min-w-[2.25rem] text-center">
+                                <span class="px-3 py-1.5 font-extrabold text-stone-900 text-xs sm:text-sm bg-[#fffdf9] min-w-[2.25rem] text-center border-x border-amber-900/10">
                                     {{ item.quantity }}
                                 </span>
-                                <button type="submit" name="action" value="decrease" class="px-3 py-1.5 text-slate-700 hover:bg-red-500 hover:text-white font-bold transition">
+                                <button type="submit" name="action" value="decrease"
+                                        class="px-3 py-1.5 text-stone-800 hover:bg-red-500 hover:text-white font-bold transition cursor-pointer">
                                     -
                                 </button>
                             </form>
                         </div>
 
-                        <div class="col-span-3 flex items-center justify-between md:justify-center mt-2 md:mt-0">
-                            <span class="md:hidden text-sm font-bold text-gray-500">مجموع:</span>
-                            <span class="text-emerald-600 font-bold text-lg">{{ item.total_price }} تومان</span>
+                        <!-- قیمت کل ردیف + حذف در موبایل -->
+                        <div class="col-span-3 flex items-center justify-between md:justify-center">
+                            <span class="md:hidden text-xs font-bold text-stone-600">مجموع این قلم:</span>
+                            <span class="text-amber-950 font-extrabold text-base sm:text-lg">{{ item.total_price }} <span class="text-xs font-medium text-stone-600">تومان</span></span>
                         </div>
 
-                        <div class="col-span-1 flex items-center justify-end md:justify-center mt-2 md:mt-0">
+                        <!-- دکمه حذف (دسکتاپ و موبایل) -->
+                        <div class="col-span-1 flex items-center justify-between md:justify-center pt-2 md:pt-0 border-t md:border-t-0 border-amber-900/10">
+                            <span class="md:hidden text-xs text-stone-500">حذف از سبد:</span>
                             <form action="{% url 'cart_remove' size_id=item.size.id %}" method="post">
                                 {% csrf_token %}
-                                <button type="submit" class="w-10 h-10 flex items-center justify-center bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-xl transition" title="حذف از سبد">
-                                    <i class="fa-solid fa-trash-can"></i>
+                                <button type="submit"
+                                        class="w-10 h-10 flex items-center justify-center bg-red-50 text-red-600 border border-red-200/80 hover:bg-red-600 hover:text-white rounded-xl transition cursor-pointer"
+                                        title="حذف از سبد">
+                                    <i class="fa-solid fa-trash-can text-sm"></i>
                                 </button>
                             </form>
                         </div>
+
                     </div>
                     {% endfor %}
                 </div>
@@ -93,63 +129,82 @@
 
             <!-- خلاصه سفارش (بخش چپ) -->
             <div class="lg:col-span-1">
-                <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm lg:sticky lg:top-28">
-                    <h3 class="text-xl font-bold text-slate-800 mb-6 border-b border-gray-100 pb-4">خلاصه سفارش</h3>
-                    
+                <div class="bg-[#fffdf9] p-5 sm:p-6 rounded-3xl border border-amber-900/15 shadow-md lg:sticky lg:top-28 space-y-5">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-stone-900 pb-3.5 border-b border-amber-900/10">
+                        خلاصه سفارش
+                    </h3>
+
                     <!-- فرم اعمال کد تخفیف -->
-                    <div class="bg-slate-50 p-4 rounded-xl border border-gray-200 mb-6">
-                        <h4 class="text-sm font-bold text-slate-700 mb-3">کد تخفیف دارید؟</h4>
-                        <form action="{% url 'apply_coupon' %}" method="post" class="flex shadow-sm rounded-lg overflow-hidden">
+                    <div class="bg-amber-50/70 p-3.5 sm:p-4 rounded-2xl border border-amber-900/15">
+                        <label class="block text-xs sm:text-sm font-bold text-stone-800 mb-2.5">کد تخفیف دارید؟</label>
+                        <form action="{% url 'apply_coupon' %}" method="post" class="flex items-stretch gap-2">
                             {% csrf_token %}
-                            {{ coupon_apply_form.code }}
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 transition text-sm">
+                            <div class="flex-1 min-w-0 [&_input]:w-full [&_input]:text-[15px] sm:[&_input]:text-sm [&_input]:px-3 [&_input]:py-2 [&_input]:rounded-xl [&_input]:border [&_input]:border-amber-900/20 [&_input]:bg-[#fffdf9] [&_input]:text-stone-900 [&_input]:focus:border-amber-600 [&_input]:outline-none">
+                                {{ coupon_apply_form.code }}
+                            </div>
+                            <button type="submit"
+                                    class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded-xl transition text-xs sm:text-sm shrink-0 shadow-2xs cursor-pointer">
                                 اعمال
                             </button>
                         </form>
                     </div>
 
-                    <div class="flex justify-between items-center mb-4">
-                        <span class="text-gray-500 font-bold">تعداد اقلام:</span>
-                        <span class="text-slate-800 font-bold">{{ cart|length }} عدد</span>
-                    </div>
-                    
-                    <div class="flex justify-between items-center mb-6">
-                        <span class="text-gray-500 font-bold">جمع کل:</span>
-                        <span class="text-slate-800 font-bold text-lg">{{ cart.get_total_price }} تومان</span>
-                    </div>
+                    <!-- جزئیات جمع کل و تخفیف -->
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-stone-600 font-medium">تعداد اقلام:</span>
+                            <span class="text-stone-900 font-bold">{{ cart|length }} عدد</span>
+                        </div>
 
-                    {% if cart.coupon %}
-                    <div class="flex justify-between items-center mb-6 text-emerald-600 bg-emerald-50 p-3 rounded-lg border border-emerald-100">
-                        <span class="font-bold text-sm">تخفیف ({{ cart.coupon.discount }}%):</span>
-                        <span class="font-bold font-sans">- {{ cart.get_discount|floatformat:"0" }} تومان</span>
-                    </div>
-                    {% endif %}
+                        <div class="flex justify-between items-center">
+                            <span class="text-stone-600 font-medium">جمع کل کالاها:</span>
+                            <span class="text-stone-900 font-bold text-sm sm:text-base">{{ cart.get_total_price }} تومان</span>
+                        </div>
 
-                    <hr class="border-gray-100 mb-6">
-
-                    <div class="flex justify-between items-center mb-8">
-                        <span class="text-slate-800 font-bold text-lg">مبلغ قابل پرداخت:</span>
                         {% if cart.coupon %}
-                            <span class="text-blue-600 font-bold text-2xl">{{ cart.get_total_price_after_discount|floatformat:"0" }} <span class="text-sm font-normal text-gray-500">ت</span></span>
-                        {% else %}
-                            <span class="text-emerald-600 font-bold text-2xl">{{ cart.get_total_price }} <span class="text-sm font-normal text-gray-500">ت</span></span>
+                            <div class="flex justify-between items-center text-emerald-800 bg-emerald-50/90 p-3 rounded-xl border border-emerald-200">
+                                <span class="font-bold text-xs sm:text-sm">تخفیف ({{ cart.coupon.discount }}%):</span>
+                                <span class="font-extrabold text-xs sm:text-sm">- {{ cart.get_discount|floatformat:"0" }} تومان</span>
+                            </div>
                         {% endif %}
                     </div>
 
-                    <a href="{% url 'order_create' %}" class="w-full block text-center bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-6 rounded-xl transition shadow-md hover:shadow-lg text-lg">
+                    <div class="pt-4 border-t border-amber-900/15 flex justify-between items-baseline gap-2">
+                        <span class="text-stone-900 font-extrabold text-sm sm:text-base">مبلغ قابل پرداخت:</span>
+                        {% if cart.coupon %}
+                            <span class="text-amber-950 font-extrabold text-xl sm:text-2xl">
+                                {{ cart.get_total_price_after_discount|floatformat:"0" }}
+                                <span class="text-xs font-medium text-stone-600">تومان</span>
+                            </span>
+                        {% else %}
+                            <span class="text-amber-950 font-extrabold text-xl sm:text-2xl">
+                                {{ cart.get_total_price }}
+                                <span class="text-xs font-medium text-stone-600">تومان</span>
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <a href="{% url 'order_create' %}"
+                       class="w-full block text-center bg-amber-500 hover:bg-amber-600 text-white font-extrabold py-3.5 sm:py-4 px-6 rounded-2xl transition shadow-md hover:shadow-lg text-sm sm:text-base">
                         تکمیل خرید و پرداخت
                     </a>
                 </div>
             </div>
+
         </div>
     {% else %}
-        <div class="max-w-2xl mx-auto bg-white p-10 rounded-3xl border border-gray-100 shadow-sm text-center">
-            <div class="w-32 h-32 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                <i class="fa-solid fa-basket-shopping text-6xl text-slate-300"></i>
+        <div class="max-w-xl mx-auto bg-[#fffdf9] p-8 sm:p-10 rounded-3xl border border-amber-900/15 shadow-sm text-center">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 bg-amber-50 border border-amber-900/10 rounded-full flex items-center justify-center mx-auto mb-5">
+                <i class="fa-solid fa-basket-shopping text-4xl sm:text-5xl text-amber-700/60"></i>
             </div>
-            <h2 class="text-2xl font-bold text-slate-800 mb-4">سبد خرید شما خالی است!</h2>
-            <a href="{% url 'product_list' %}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-8 rounded-xl transition shadow-sm text-lg">
-                رفتن به فروشگاه
+            <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 mb-2.5">سبد خرید شما خالی است!</h2>
+            <p class="text-xs sm:text-sm text-stone-600 mb-6">
+                محصولات کودک و نوجوان را بررسی کنید و سایز مناسب فرزندتان را به سبد خرید اضافه کنید.
+            </p>
+            <a href="{% url 'product_list' %}"
+               class="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-7 rounded-2xl transition shadow-sm text-sm sm:text-base">
+                <i class="fa-solid fa-store"></i>
+                <span>رفتن به فروشگاه</span>
             </a>
         </div>
     {% endif %}
