@@ -11,6 +11,7 @@ def send_login_otp(phone: str, code: str) -> bool:
     pattern_code = getattr(settings, "IRANPAYAMAK_PATTERN_CODE", "")
     line_number = getattr(settings, "IRANPAYAMAK_LINE_NUMBER", "")
     attr_name = getattr(settings, "IRANPAYAMAK_OTP_ATTR", "code")
+    proxies = getattr(settings, "IRANPAYAMAK_PROXIES", None)
 
     if settings.DEBUG and not api_key:
         logger.info("DEV IRANPAYAMAK OTP -> phone=%s code=%s", phone, code)
@@ -33,7 +34,13 @@ def send_login_otp(phone: str, code: str) -> bool:
     }
 
     try:
-        response = requests.post(url, headers=headers, json=payload, timeout=(4, 8))
+        response = requests.post(
+            url,
+            headers=headers,
+            json=payload,
+            proxies=proxies,
+            timeout=(4, 8),
+        )
         body_text = response.text
 
         try:
