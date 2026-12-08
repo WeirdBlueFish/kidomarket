@@ -2,65 +2,65 @@
 {% load accounts_tags %} <!-- اگر فیلتر تاریخ شمسی دارید این را نگه دارید -->
 
 {% block dashboard_content %}
-<div class="flex justify-between items-center mb-8">
+<div class="flex flex-col sm:flex-row justify-between sm:items-center mb-6 sm:mb-8 gap-4 border-b border-amber-900/10 pb-4">
     <div>
-        <h2 class="text-2xl font-bold text-slate-800">مدیریت سفارشات</h2>
-        <p class="text-gray-500 mt-1 text-sm font-bold">لیست کامل سفارشات ثبت شده در کی‌دو مارکت</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-800">مدیریت سفارشات</h2>
+        <p class="text-stone-500 mt-1 text-xs sm:text-sm font-bold">لیست کامل سفارشات ثبت شده در کی‌دو مارکت</p>
     </div>
 </div>
 
-<div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+<div class="bg-[#fffdf9] rounded-3xl border border-amber-900/15 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-right whitespace-nowrap">
-            <thead class="bg-slate-50 text-slate-600 border-b border-gray-200">
+            <thead class="bg-amber-50/80 text-stone-700 border-b border-amber-900/10">
                 <tr>
-                    <th class="p-4 font-bold text-sm">شماره فاکتور</th>
-                    <th class="p-4 font-bold text-sm">خریدار</th>
-                    <th class="p-4 font-bold text-sm">تاریخ ثبت</th>
-                    <th class="p-4 font-bold text-sm">وضعیت پرداخت</th>
-                    <th class="p-4 font-bold text-sm">مرحله سفارش</th>
-                    <th class="p-4 font-bold text-sm text-center">عملیات</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm">شماره فاکتور</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm">خریدار</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm">تاریخ ثبت</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm">وضعیت پرداخت</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm">مرحله سفارش</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm text-center">عملیات</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
+            <tbody class="divide-y divide-amber-900/10">
                 {% for order in orders %}
-                    <tr class="hover:bg-slate-50 transition duration-150">
-                        <td class="p-4">
-                            <strong class="text-blue-600 block">#{{ order.id }}</strong>
+                    <tr class="hover:bg-amber-50/40 transition duration-150">
+                        <td class="p-3.5 sm:p-4">
+                            <strong class="text-amber-800 block text-xs sm:text-sm">#{{ order.id }}</strong>
                         </td>
-                        <td class="p-4">
-                            <strong class="text-slate-800 block">{{ order.first_name }} {{ order.last_name }}</strong>
-                            <span class="text-xs text-gray-500">{{ order.phone|default:"-" }}</span>
+                        <td class="p-3.5 sm:p-4">
+                            <strong class="text-stone-800 block text-xs sm:text-sm">{{ order.first_name }} {{ order.last_name }}</strong>
+                            <span class="text-xs text-stone-500">{{ order.phone|default:"-" }}</span>
                         </td>
-                        <td class="p-4 text-gray-600 font-bold text-sm">
+                        <td class="p-3.5 sm:p-4 text-stone-600 font-bold text-xs sm:text-sm">
                             {{ order.get_jalali }}
                         </td>
-                        <td class="p-4">
+                        <td class="p-3.5 sm:p-4">
                             {% if order.paid %}
-                                <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold">پرداخت موفق</span>
+                                <span class="bg-amber-500/15 text-amber-900 border border-amber-600/25 px-3 py-1 rounded-full text-xs font-bold">پرداخت موفق</span>
                             {% else %}
-                                <span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold">در انتظار پرداخت</span>
+                                <span class="bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1 rounded-full text-xs font-bold">در انتظار پرداخت</span>
                             {% endif %}
                         </td>
-                        <td class="p-4">
-                            <span class="px-3 py-1 rounded-full text-xs font-bold
-                                {% if order.status == 'pending' %}bg-amber-100 text-amber-700
-                                {% elif order.status == 'confirmed' %}bg-blue-100 text-blue-700
-                                {% elif order.status == 'processing' %}bg-purple-100 text-purple-700
-                                {% elif order.status == 'shipped' %}bg-emerald-100 text-emerald-700
+                        <td class="p-3.5 sm:p-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold border
+                                {% if order.status == 'pending' %}bg-amber-50 text-amber-800 border-amber-300/60
+                                {% elif order.status == 'confirmed' %}bg-amber-100/70 text-amber-900 border-amber-800/20
+                                {% elif order.status == 'processing' %}bg-stone-100 text-stone-800 border-stone-300
+                                {% elif order.status == 'shipped' %}bg-amber-500/15 text-amber-900 border-amber-500/35
                                 {% endif %}">
                                 {{ order.get_status_display }}
                             </span>
                         </td>
-                        <td class="p-4 text-center">
-                            <a href="{% url 'dashboard_order_detail' order.id %}" class="inline-flex items-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-500 hover:text-white px-4 py-2 rounded-lg transition font-bold text-sm">
+                        <td class="p-3.5 sm:p-4 text-center">
+                            <a href="{% url 'dashboard_order_detail' order.id %}" class="inline-flex items-center gap-2 bg-amber-50 text-amber-900 border border-amber-900/15 hover:bg-amber-500 hover:text-white px-3.5 py-2 rounded-xl transition font-bold text-xs sm:text-sm">
                                 <i class="fa-solid fa-eye"></i> مشاهده جزئیات
                             </a>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="6" class="p-8 text-center text-gray-500 font-bold">هیچ سفارشی یافت نشد.</td>
+                        <td colspan="6" class="p-8 text-center text-stone-500 font-bold text-xs sm:text-sm">هیچ سفارشی یافت نشد.</td>
                     </tr>
                 {% endfor %}
             </tbody>
