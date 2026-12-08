@@ -1,181 +1,27 @@
 {% extends "products/base.html" %}
 
 {% block content %}
-<style>
-    .auth-wrapper {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 75vh;
-        padding: 20px;
-        direction: rtl;
-        font-family: Vazirmatn, Tahoma, sans-serif;
-    }
+<div class="min-h-[75vh] flex items-start sm:items-center justify-center px-3 sm:px-6 py-6 sm:py-12 font-['Vazirmatn']" dir="rtl">
+    <div class="w-full max-w-md bg-[#fffdf9] p-5 sm:p-8 rounded-3xl shadow-sm border border-amber-900/15">
+        <h2 class="text-xl sm:text-2xl font-bold text-center text-stone-800 mb-6 sm:mb-8">
+            ورود به حساب
+        </h2>
 
-    .auth-card {
-        width: 100%;
-        max-width: 420px;
-        background: #ffffff;
-        padding: 36px 32px;
-        border-radius: 14px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
-        border: 1px solid #f1f5f9;
-        box-sizing: border-box;
-    }
-
-    .auth-title {
-        text-align: center;
-        color: #1e293b;
-        font-size: 1.5rem;
-        font-weight: 700;
-        margin-top: 0;
-        margin-bottom: 24px;
-    }
-
-    .auth-form p {
-        margin-bottom: 18px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .auth-form label {
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: #475569;
-    }
-
-    .auth-form input[type="text"],
-    .auth-form input[type="password"],
-    .auth-form input[type="email"] {
-        width: 100%;
-        padding: 11px 14px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 0.95rem;
-        font-family: inherit;
-        color: #1e293b;
-        background-color: #f8fafc;
-        box-sizing: border-box;
-        transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
-    }
-
-    .auth-form input:focus {
-        outline: none;
-        border-color: #10b981;
-        background-color: #ffffff;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-    }
-
-    .auth-form .errorlist {
-        list-style: none;
-        padding: 10px 14px;
-        margin: 0 0 16px 0;
-        background-color: #fef2f2;
-        border: 1px solid #fecaca;
-        border-radius: 8px;
-        color: #dc2626;
-        font-size: 0.85rem;
-    }
-
-    .auth-submit-btn {
-        width: 100%;
-        background: #10b981;
-        color: #ffffff;
-        padding: 12px;
-        border: none;
-        border-radius: 8px;
-        font-size: 1rem;
-        font-weight: 600;
-        font-family: inherit;
-        cursor: pointer;
-        margin-top: 8px;
-        transition: background-color 0.2s, transform 0.1s;
-    }
-
-    .auth-submit-btn:hover {
-        background: #059669;
-    }
-
-    .auth-submit-btn:active {
-        transform: scale(0.99);
-    }
-
-    .auth-footer {
-        text-align: center;
-        margin-top: 22px;
-        margin-bottom: 0;
-        font-size: 0.9rem;
-        color: #64748b;
-    }
-
-    .auth-footer a {
-        color: #10b981;
-        font-weight: 600;
-        text-decoration: none;
-        transition: color 0.2s;
-    }
-
-    .auth-footer a:hover {
-        color: #059669;
-        text-decoration: underline;
-    }
-
-    /* تنظیمات دقیق‌تر برای موبایل */
-    @media (max-width: 480px) {
-        .auth-wrapper {
-            align-items: flex-start;
-            min-height: auto;
-            padding: 16px 12px;
-        }
-
-        .auth-card {
-            padding: 24px 18px;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
-        }
-
-        .auth-title {
-            font-size: 1.25rem;
-            margin-bottom: 18px;
-        }
-
-        .auth-form p {
-            margin-bottom: 14px;
-        }
-
-        .auth-form label {
-            font-size: 0.85rem;
-        }
-
-        .auth-form input[type="text"],
-        .auth-form input[type="password"],
-        .auth-form input[type="email"] {
-            padding: 10px 12px;
-            font-size: 0.9rem;
-        }
-
-        .auth-submit-btn {
-            padding: 11px;
-            font-size: 0.95rem;
-        }
-
-        .auth-footer {
-            margin-top: 18px;
-            font-size: 0.85rem;
-        }
-    }
-</style>
-
-<div class="auth-wrapper">
-    <div class="auth-card">
-        <h2 class="auth-title">ورود به حساب</h2>
-        <form method="post" class="auth-form">
+        <form method="post" class="[&>p]:mb-4 sm:[&>p]:mb-5 [&_label]:block [&_label]:text-xs sm:[&_label]:text-sm [&_label]:font-bold [&_label]:text-stone-700 [&_label]:mb-1.5 sm:[&_label]:mb-2 [&_input]:w-full [&_input]:px-3.5 [&_input]:py-2.5 sm:[&_input]:p-3 [&_input]:rounded-xl [&_input]:border [&_input]:border-amber-900/20 [&_input]:bg-amber-50/40 focus:[&_input]:bg-[#fffdf9] focus:[&_input]:border-amber-500 focus:[&_input]:ring-2 focus:[&_input]:ring-amber-500/20 [&_input]:outline-none [&_input]:font-['Vazirmatn'] [&_input]:text-[16px] sm:[&_input]:text-sm [&_input]:text-stone-800 [&_input]:transition [&_span.helptext]:hidden [&_ul.errorlist]:list-none [&_ul.errorlist]:p-3 [&_ul.errorlist]:mb-4 [&_ul.errorlist]:rounded-xl [&_ul.errorlist]:bg-red-50 [&_ul.errorlist]:border [&_ul.errorlist]:border-red-200 [&_ul.errorlist]:text-red-600 [&_ul.errorlist]:text-xs sm:[&_ul.errorlist]:text-sm">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit" class="auth-submit-btn">ورود</button>
+
+            <button type="submit" class="w-full mt-4 bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold py-3 sm:py-3.5 px-4 rounded-xl text-sm sm:text-base transition duration-200 shadow-sm cursor-pointer">
+                ورود
+            </button>
         </form>
-        <p class="auth-footer">حساب ندارید؟ <a href="{% url 'accounts:register' %}">ثبت‌نام کنید</a></p>
+
+        <p class="text-center mt-6 text-stone-500 text-xs sm:text-sm leading-relaxed font-bold">
+            حساب ندارید؟
+            <a href="{% url 'accounts:register' %}" class="text-amber-700 hover:text-amber-800 font-bold underline-offset-4 hover:underline transition">
+                ثبت‌نام کنید
+            </a>
+        </p>
     </div>
 </div>
 {% endblock %}
