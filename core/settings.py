@@ -211,3 +211,8 @@ SITE_URL = os.environ.get('SITE_URL', 'https://kidomarket.ir')
 
 # settings.py
 ZIBAL_MERCHANT = "6b158067190bbcb56f2e03ad"
+
+IRANPAYAMAK_API_KEY = "0cK0k9SEIvqTfm7y0usAkrjLH67JhtcoUoqgSI5jdZfyhSXj8T"
+IRANPAYAMAK_PATTERN_CODE = "rCj9uAErDB"  # کد پترن خودتان را جایگزین کنید
+IRANPAYAMAK_LINE_NUMBER = "0911490985"  # خط اختصاصی یا عمومی خودتان
+IRANPAYAMAK_OTP_ATTR = "code"  # نام متغیر کد داخل پترن (مثلاً var1)
