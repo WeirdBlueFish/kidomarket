@@ -539,7 +539,7 @@
 
             <!-- ۱. محصولات -->
             <a href="{% url 'product_list' %}"
-               class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
+               class="order-1 flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
                {% if request.resolver_match.url_name == 'product_list' %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <i class="fa-solid fa-store text-base"></i>
                 <span>محصولات</span>
@@ -547,7 +547,7 @@
 
             <!-- ۲. سبد خرید -->
             <a href="{% url 'cart_detail' %}"
-               class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
+               class="order-3 relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
                {% if request.resolver_match.url_name == 'cart_detail' %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <span class="relative inline-flex items-center justify-center">
                     <i class="fa-solid fa-cart-shopping text-base"></i>
@@ -562,7 +562,7 @@
 
             <!-- ۳. پروفایل -->
             <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
-               class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
+               class="order-4 flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
                {% if 'accounts' in request.resolver_match.namespaces %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <i class="fa-regular fa-user text-base"></i>
                 <span>{% if user.is_authenticated %}پروفایل{% else %}حساب کاربری{% endif %}</span>
@@ -570,7 +570,7 @@
 
             <!-- ۴. پشتیبانی (چت) -->
             <button type="button" id="mobile-chat-toggle"
-                    class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-800 hover:text-slate-950 transition cursor-pointer">
+                    class="order-2 relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-800 hover:text-slate-950 transition cursor-pointer">
                 <span class="relative inline-flex items-center justify-center">
                     <i class="fa-solid fa-comments text-base"></i>
                     <span id="mobile-chat-unread-badge"
