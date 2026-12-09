@@ -68,6 +68,7 @@ def payment_process(request, order_id):
         {
             "order": order,
             "total_price": total_price_toman,
+            "items": order.items.select_related("product", "product_size").all(),
             "error": error,
         },
     )

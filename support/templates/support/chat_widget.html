@@ -1,32 +1,34 @@
 <!-- ویجت شناور پشتیبانی آنلاین کی‌دو مارکت -->
-<div id="kido-support-widget" class="md:fixed md:bottom-5 md:left-5 z-50 font-sans" dir="rtl">
+<div id="kido-support-widget" class="md:fixed md:bottom-5 md:right-5 z-50 font-['Vazirmatn']" dir="rtl">
 
-    <!-- پنجره گفتگو -->
-    <div id="kido-chat-box" class="hidden fixed bottom-20 left-3 right-3 sm:right-auto sm:left-5 md:static md:mb-3 w-auto sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col transition-all duration-300 z-50">
+    <!-- پنجره گفتگو (تمام‌صفحه در موبایل، پنجره شناور در دسکتاپ) -->
+    <div id="kido-chat-box" class="hidden fixed inset-0 w-full h-[100dvh] md:inset-auto md:static md:mb-3 md:w-[370px] md:h-auto bg-[#fffdf9] md:rounded-3xl shadow-2xl md:border md:border-amber-900/15 overflow-hidden flex flex-col transition-all duration-200 z-[60]">
 
         <!-- هدر پنجره چت -->
-        <div class="bg-gradient-to-l from-blue-600 to-sky-500 text-white p-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-lg">
+        <div class="bg-gradient-to-l from-amber-600 to-amber-500 text-white px-4 py-3.5 md:p-4 flex items-center justify-between shrink-0 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-lg shrink-0">
                     <i class="fa-solid fa-headset"></i>
                 </div>
-                <div>
-                    <h4 class="font-bold text-sm m-0">پشتیبانی آنلاین کی‌دو مارکت</h4>
-                    <span class="text-[11px] text-sky-100 flex items-center gap-1.5 mt-0.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        پاسخگویی سریع در تلگرام و سایت
+                <div class="min-w-0">
+                    <h4 class="font-bold text-sm m-0 truncate">پشتیبانی آنلاین کی‌دو مارکت</h4>
+                    <span class="text-[11px] text-amber-50 flex items-center gap-1.5 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-200 animate-pulse shrink-0"></span>
+                        <span class="truncate">پاسخگویی سریع در تلگرام و سایت</span>
                     </span>
                 </div>
             </div>
-            <button type="button" id="kido-chat-close" class="text-white/80 hover:text-white p-1.5 rounded-lg transition">
-                <i class="fa-solid fa-xmark text-lg"></i>
+            <button type="button" id="kido-chat-close" aria-label="بستن چت"
+                    class="text-white/90 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 md:p-1.5 rounded-xl md:rounded-lg transition flex items-center gap-1.5 text-xs font-bold cursor-pointer shrink-0">
+                <span class="md:hidden">بازگشت</span>
+                <i class="fa-solid fa-xmark text-base md:text-lg"></i>
             </button>
         </div>
 
         <!-- کانتینر پیام‌ها -->
-        <div id="kido-chat-messages" class="p-4 h-72 overflow-y-auto bg-slate-50 flex flex-col gap-3 text-sm">
+        <div id="kido-chat-messages" class="p-4 flex-1 md:flex-none md:h-72 overflow-y-auto bg-amber-50/40 flex flex-col gap-3 text-sm">
             <!-- پیام خوش‌آمدگویی پیش‌فرض -->
-            <div class="self-start max-w-[85%] bg-white border border-gray-200 text-slate-700 p-3 rounded-2xl rounded-tr-sm shadow-sm leading-relaxed">
+            <div class="self-start max-w-[85%] bg-[#fffdf9] border border-amber-900/15 text-stone-700 p-3 rounded-2xl rounded-tr-sm shadow-sm leading-relaxed text-xs sm:text-sm">
                 سلام! 👋<br>
                 سوالی درباره سایزبندی یا سفارش خود دارید؟ پیام‌تان را بنویسید تا همین‌جا پاسخ دهیم.
             </div>
@@ -34,21 +36,21 @@
 
         <!-- فرم مشخصات اختیاری برای مهمان‌ها (در صورت لاگین نبودن) -->
         {% if not user.is_authenticated %}
-            <div id="kido-guest-info" class="px-3 pt-2.5 pb-1 bg-white border-t border-gray-100 grid grid-cols-2 gap-2">
+            <div id="kido-guest-info" class="px-3 pt-2.5 pb-1.5 bg-[#fffdf9] border-t border-amber-900/10 grid grid-cols-2 gap-2 shrink-0">
                 <input type="text" id="kido-guest-name" placeholder="نام شما (اختیاری)"
-                       class="text-[16px] p-2 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-400 outline-none">
+                       class="text-[16px] sm:text-xs p-2 rounded-xl border border-amber-900/20 bg-amber-50/40 text-stone-800 focus:border-amber-500 focus:bg-[#fffdf9] outline-none font-['Vazirmatn']">
                 <input type="tel" id="kido-guest-phone" placeholder="موبایل (اختیاری)" dir="ltr"
-                       class="text-[16px] p-2 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-400 outline-none text-right">
+                       class="text-[16px] sm:text-xs p-2 rounded-xl border border-amber-900/20 bg-amber-50/40 text-stone-800 focus:border-amber-500 focus:bg-[#fffdf9] outline-none font-['Vazirmatn'] text-right">
             </div>
         {% endif %}
 
         <!-- فرم ارسال پیام -->
-        <form id="kido-chat-form" class="p-3 bg-white border-t border-gray-100 flex items-center gap-2">
+        <form id="kido-chat-form" class="p-3 bg-[#fffdf9] border-t border-amber-900/10 flex items-center gap-2 shrink-0">
             {% csrf_token %}
             <input type="text" id="kido-chat-input" placeholder="پیام خود را بنویسید..." autocomplete="off"
-                   class="flex-1 text-[16px] p-2.5 rounded-xl border border-gray-200 bg-slate-50 focus:border-blue-500 focus:bg-white outline-none transition">
+                   class="flex-1 text-[16px] sm:text-sm p-2.5 rounded-xl border border-amber-900/20 bg-amber-50/40 text-stone-800 focus:border-amber-500 focus:bg-[#fffdf9] outline-none transition font-['Vazirmatn']">
             <button type="submit" id="kido-chat-submit"
-                    class="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-xl flex items-center justify-center transition shrink-0 shadow-sm">
+                    class="bg-amber-500 hover:bg-amber-600 text-white w-11 h-10 md:w-10 md:h-10 rounded-xl flex items-center justify-center transition shrink-0 shadow-sm cursor-pointer">
                 <i class="fa-solid fa-paper-plane text-[16px]"></i>
             </button>
         </form>
@@ -56,7 +58,7 @@
 
     <!-- دکمه شناور باز کردن چت (فقط دسکتاپ؛ در موبایل به نوار پایین منتقل شده است) -->
     <button type="button" id="kido-chat-toggle"
-            class="hidden md:flex relative bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-2xl shadow-lg hover:shadow-xl items-center justify-center transition-all duration-300 group">
+            class="hidden md:flex md:self-end relative bg-amber-500 hover:bg-amber-600 text-white w-14 h-14 rounded-2xl shadow-lg hover:shadow-xl items-center justify-center transition-all duration-300 group cursor-pointer">
         <i class="fa-solid fa-comments text-2xl group-hover:scale-110 transition"></i>
 
         <!-- نشانگر تعداد پیام‌های خوانده‌نشده -->
@@ -97,9 +99,9 @@ document.addEventListener('DOMContentLoaded', function () {
         wrapper.id = 'kido-msg-' + msg.id;
 
         if (msg.sender === 'customer') {
-            wrapper.className = 'self-end max-w-[82%] bg-blue-600 text-white p-3 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed';
+            wrapper.className = 'self-end max-w-[82%] bg-amber-500 text-white p-3 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed text-xs sm:text-sm';
         } else {
-            wrapper.className = 'self-start max-w-[82%] bg-white border border-gray-200 text-slate-800 p-3 rounded-2xl rounded-tr-sm shadow-sm leading-relaxed';
+            wrapper.className = 'self-start max-w-[82%] bg-[#fffdf9] border border-amber-900/15 text-stone-800 p-3 rounded-2xl rounded-tr-sm shadow-sm leading-relaxed text-xs sm:text-sm';
         }
 
         const textDiv = document.createElement('div');
@@ -143,9 +145,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function setChatOpen(nextState) {
         isOpen = nextState;
         chatBox.classList.toggle('hidden', !isOpen);
+        if (window.innerWidth < 768) {
+            document.body.classList.toggle('overflow-hidden', isOpen);
+        }
         if (isOpen) {
             updateBadge(0);
-            chatInput.focus();
             fetchMessages(true);
         }
     }
@@ -219,7 +223,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } finally {
             chatInput.disabled = false;
-            chatInput.focus();
         }
     });
 

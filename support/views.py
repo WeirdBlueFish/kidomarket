@@ -1,5 +1,7 @@
 import json
+import re
 from django.conf import settings
+from django.db import close_old_connections
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -135,9 +137,20 @@ def get_messages_view(request):
     })
 
 
+def _extract_ticket_id_from_reply(reply_to):
+    source_text = (reply_to.get('text') or reply_to.get('caption') or '').strip()
+    if not source_text:
+        return None
+    match = re.search(r'تیکت\s*#?(\d+)', source_text)
+    if match:
+        return int(match.group(1))
+    return None
+
+
 @csrf_exempt
 @require_POST
 def telegram_webhook(request):
+    close_old_connections()
     try:
         update = json.loads(request.body.decode('utf-8'))
     except (ValueError, UnicodeDecodeError):
@@ -147,10 +160,10 @@ def telegram_webhook(request):
     if not message:
         return JsonResponse({'ok': True})
 
-    # فقط پیام‌های ارسال‌شده در چت ادمین (یا گروه مدیریت) پذیرفته می‌شوند
     admin_chat_id = str(getattr(settings, 'TELEGRAM_ADMIN_CHAT_ID', '')).strip()
     incoming_chat_id = str(message.get('chat', {}).get('id', '')).strip()
     if admin_chat_id and incoming_chat_id != admin_chat_id:
+        print(f"⚠️ Telegram Webhook ignored chat_id={incoming_chat_id}, expected={admin_chat_id}")
         return JsonResponse({'ok': True})
 
     reply_to = message.get('reply_to_message')
@@ -159,15 +172,22 @@ def telegram_webhook(request):
     if not reply_to or not reply_text:
         return JsonResponse({'ok': True})
 
+    session = None
     replied_msg_id = reply_to.get('message_id')
-    if not replied_msg_id:
+    if replied_msg_id:
+        parent_msg = ChatMessage.objects.filter(telegram_message_id=replied_msg_id).select_related('session').first()
+        if parent_msg:
+            session = parent_msg.session
+
+    if not session:
+        ticket_id = _extract_ticket_id_from_reply(reply_to)
+        if ticket_id:
+            session = ChatSession.objects.filter(id=ticket_id).first()
+
+    if not session:
+        print(f"⚠️ Telegram Reply unmatched: replied_msg_id={replied_msg_id}")
         return JsonResponse({'ok': True})
 
-    parent_msg = ChatMessage.objects.filter(telegram_message_id=replied_msg_id).select_related('session').first()
-    if not parent_msg:
-        return JsonResponse({'ok': True})
-
-    session = parent_msg.session
     ChatMessage.objects.create(
         session=session,
         sender='support',
@@ -175,5 +195,6 @@ def telegram_webhook(request):
         is_read_by_customer=False,
     )
     ChatSession.objects.filter(id=session.id).update(updated_at=timezone.now())
+    close_old_connections()
 
     return JsonResponse({'ok': True})

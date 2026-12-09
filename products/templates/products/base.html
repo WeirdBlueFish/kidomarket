@@ -261,10 +261,14 @@
                                 <i class="fa-regular fa-user text-sm text-slate-800"></i>
                                 <span class="hidden md:inline max-w-[90px] truncate">{{ user.first_name|default:user.username }}</span>
                             </a>
-                            <a href="{% url 'accounts:logout' %}"
-                               class="hidden md:flex items-center justify-center text-sm text-red-700 bg-white/65 hover:bg-red-500 hover:text-white border border-amber-900/15 w-9 h-9 rounded-xl transition" title="خروج از حساب">
-                                <i class="fa-solid fa-right-from-bracket text-xs"></i>
-                            </a>
+                            <form action="{% url 'accounts:logout' %}" method="post" class="hidden md:inline-flex m-0">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="flex items-center justify-center text-sm text-red-700 bg-white/65 hover:bg-red-500 hover:text-white border border-amber-900/15 w-9 h-9 rounded-xl transition cursor-pointer"
+                                        title="خروج از حساب">
+                                    <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                                </button>
+                            </form>
                         </div>
                     {% else %}
                         <a href="{% url 'accounts:login' %}" aria-label="ورود یا ثبت‌نام"
@@ -341,9 +345,14 @@
                         <a href="{% url 'accounts:profile' %}" class="flex-1 text-center bg-amber-900 hover:bg-amber-950 text-amber-50 text-xs font-bold py-2 px-3 rounded-xl transition">
                             پروفایل و فرزندان من
                         </a>
-                        <a href="{% url 'accounts:logout' %}" class="bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-medium py-2 px-3 rounded-xl transition" title="خروج">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                        </a>
+                        <form action="{% url 'accounts:logout' %}" method="post" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-medium py-2 px-3 rounded-xl transition cursor-pointer"
+                                    title="خروج">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </button>
+                        </form>
                     </div>
                 </div>
             {% else %}
@@ -452,83 +461,129 @@
     </main>
 
     <!-- فوتر سایت -->
-    <footer class="kido-footer-surface border-t border-amber-900/15 mt-12 mb-16 md:mb-0">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <footer class="kido-footer-surface border-t border-amber-900/15 mt-12 mb-16 md:mb-0 font-['Vazirmatn']" dir="rtl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
 
-                <!-- معرفی برند -->
-                <div class="sm:col-span-2 lg:col-span-1">
-                    <a href="{% url 'product_list' %}" class="inline-flex items-center mb-3 group">
+            <!-- تیتر معرفی بالای ستون‌ها -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-6 mb-7 border-b border-amber-900/15">
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'product_list' %}" class="inline-flex items-center group shrink-0">
                         <img src="{% static 'images/logo.png' %}"
                              alt="KidoMarket | کیدو مارکت"
                              width="800"
                              height="800"
                              style="image-rendering: -webkit-optimize-contrast;"
-                             class="h-24 w-auto object-contain group-hover:scale-105 transition-transform">
+                             class="h-14 sm:h-16 w-auto object-contain group-hover:scale-105 transition-transform">
                     </a>
-                    <p class="text-xs text-stone-700 leading-relaxed mb-4">
-                        فروشگاه تخصصی پوشاک و اکسسوری کودک و نوجوان (۱ تا ۱۶ سال) با سیستم هوشمند پیشنهاد سایز بر اساس قد، سن و جثه فرزند شما.
-                    </p>
-                </div>
-
-                <!-- دسته‌بندی‌ها -->
-                <div>
-                    <h4 class="font-bold text-stone-900 text-sm mb-3">دسته‌بندی محصولات</h4>
-                    <ul class="space-y-2 text-xs text-stone-700">
-                        <li><a href="{% url 'product_list' %}" class="hover:text-amber-950 hover:font-bold transition">همه محصولات</a></li>
-                        <li><a href="{% url 'product_list' %}?gender=girl" class="hover:text-amber-950 hover:font-bold transition">پوشاک دخترانه</a></li>
-                        <li><a href="{% url 'product_list' %}?gender=boy" class="hover:text-amber-950 hover:font-bold transition">پوشاک پسرانه</a></li>
-                        <li><a href="{% url 'product_list' %}?gender=unisex" class="hover:text-amber-950 hover:font-bold transition">پوشاک اسپرت</a></li>
-                    </ul>
-                </div>
-
-                <!-- خدمات مشتریان -->
-                <div>
-                    <h4 class="font-bold text-stone-900 text-sm mb-3">خدمات هوشمند</h4>
-                    <ul class="space-y-2 text-xs text-stone-700">
-                        <li><a href="{% url 'accounts:profile' %}" class="hover:text-amber-950 hover:font-bold transition">ثبت پروفایل و رشد کودک</a></li>
-                        <li><a href="{% url 'cart_detail' %}" class="hover:text-amber-950 hover:font-bold transition">مشاهده سبد خرید</a></li>
-                        <li><span class="text-stone-600">پشتیبانی آنلاین در نوار پایین موبایل</span></li>
-                    </ul>
-                </div>
-
-                <!-- مزایای خرید -->
-                <div>
-                    <h4 class="font-bold text-stone-900 text-sm mb-3">چرا کیدو مارکت؟</h4>
-                    <div class="space-y-2.5 text-xs text-stone-800">
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-[#fffdf9]/85 text-amber-900 flex items-center justify-center shrink-0 border border-amber-900/15">
-                                <i class="fa-solid fa-ruler-combined"></i>
-                            </span>
-                            <span>تضمین تطابق دقیق سایز و قد</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-[#fffdf9]/85 text-amber-900 flex items-center justify-center shrink-0 border border-amber-900/15">
-                                <i class="fa-solid fa-cake-candles"></i>
-                            </span>
-                            <span>۱۵٪ تخفیف خودکار در هفته تولد</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-[#fffdf9]/85 text-amber-900 flex items-center justify-center shrink-0 border border-amber-900/15">
-                                <i class="fa-solid fa-comments"></i>
-                            </span>
-                            <span>پاسخگویی سریع پشتیبانی</span>
-                        </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-stone-900">
+                            خرید پوشاک کودک و نوجوان با کیدو مارکت
+                        </h3>
+                        <p class="text-xs text-stone-600 mt-0.5">
+                            انتخاب مطمئن سایز، ارسال سریع و پشتیبانی مستقیم
+                        </p>
                     </div>
                 </div>
             </div>
 
-            <div class="border-t border-amber-900/15 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600">
-                <div class="text-center sm:text-right space-y-1">
-                    <div>© تمامی حقوق برای فروشگاه اینترنتی کیدو مارکت محفوظ است.</div>
+            <!-- ستون‌های لینک‌ها و اطلاعات تماس -->
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-7 sm:gap-8 pb-8 border-b border-amber-900/15 text-xs sm:text-sm">
+
+                <!-- ستون ۱: دسته‌بندی محصولات -->
+                <div>
+                    <h4 class="font-extrabold text-stone-900 text-sm mb-3.5">دسته‌بندی محصولات</h4>
+                    <ul class="space-y-2.5 text-xs text-stone-700">
+                        <li><a href="{% url 'product_list' %}#products-section" class="hover:text-amber-950 hover:font-bold transition">همه محصولات</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=girl#products-section" class="hover:text-amber-950 hover:font-bold transition">پوشاک دخترانه</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=boy#products-section" class="hover:text-amber-950 hover:font-bold transition">پوشاک پسرانه</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=unisex#products-section" class="hover:text-amber-950 hover:font-bold transition">پوشاک اسپرت</a></li>
+                    </ul>
+                </div>
+
+                <!-- ستون ۲: حساب کاربری و خدمات -->
+                <div>
+                    <h4 class="font-extrabold text-stone-900 text-sm mb-3.5">خدمات مشتریان</h4>
+                    <ul class="space-y-2.5 text-xs text-stone-700">
+                        <li><a href="{% url 'accounts:profile' %}" class="hover:text-amber-950 hover:font-bold transition">پروفایل و فرزندان من</a></li>
+                        <li><a href="{% url 'cart_detail' %}" class="hover:text-amber-950 hover:font-bold transition">مشاهده سبد خرید</a></li>
+                        <li><a href="{% url 'accounts:login' %}" class="hover:text-amber-950 hover:font-bold transition">ورود / ثبت‌نام</a></li>
+                        <li><span class="text-stone-600">۱۵٪ تخفیف هفته تولد کودک</span></li>
+                    </ul>
+                </div>
+
+                <!-- ستون ۳: مزایا و راهنما -->
+                <div class="col-span-2 sm:col-span-1">
+                    <h4 class="font-extrabold text-stone-900 text-sm mb-3.5">چرا کیدو مارکت؟</h4>
+                    <ul class="space-y-2.5 text-xs text-stone-700">
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-ruler-combined text-amber-800 w-4 text-center"></i>
+                            <span>تطابق دقیق سایز با قد و سن</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-cake-candles text-amber-800 w-4 text-center"></i>
+                            <span>هدیه تولد ویژه کودکان</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-headset text-amber-800 w-4 text-center"></i>
+                            <span>پاسخگویی سریع در سایت و تلگرام</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ستون ۴: تلفن پشتیبانی، تلگرام و اینستاگرام -->
+                <div class="col-span-2 sm:col-span-1">
+                    <h4 class="font-extrabold text-stone-900 text-sm mb-3.5">ارتباط و شبکه‌های اجتماعی</h4>
+
+                    <div class="space-y-2.5 text-xs text-stone-800 mb-4">
+                        <a href="tel:09114904985"
+                           class="flex items-center gap-2.5 bg-[#fffdf9]/85 hover:bg-[#fffdf9] border border-amber-900/15 rounded-xl px-3 py-2 transition">
+                            <i class="fa-solid fa-phone text-amber-800"></i>
+                            <span>تلفن پشتیبانی:</span>
+                            <strong class="font-bold text-stone-900 mr-auto" dir="ltr">0911-490-4985</strong>
+                        </a>
+                    </div>
+
+                    <div class="flex items-center gap-2.5">
+                        <!-- لینک اینستاگرام -->
+                        <a href="https://instagram.com/kido.market" target="_blank" rel="noopener noreferrer"
+                           aria-label="اینستاگرام کیدو مارکت"
+                           class="flex-1 flex items-center justify-center gap-1.5 bg-[#fffdf9] hover:bg-amber-500 text-stone-800 hover:text-white border border-amber-900/15 rounded-xl py-2 px-3 text-xs font-bold transition shadow-2xs">
+                            <i class="fa-brands fa-instagram text-sm"></i>
+                            <span>اینستاگرام</span>
+                        </a>
+
+                        <!-- لینک تلگرام -->
+                        <a href="https://t.me/KidoMarkett" target="_blank" rel="noopener noreferrer"
+                           aria-label="تلگرام کیدو مارکت"
+                           class="flex-1 flex items-center justify-center gap-1.5 bg-[#fffdf9] hover:bg-amber-500 text-stone-800 hover:text-white border border-amber-900/15 rounded-xl py-2 px-3 text-xs font-bold transition shadow-2xs">
+                            <i class="fa-brands fa-telegram text-sm"></i>
+                            <span>تلگرام</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ردیف نماد اعتماد و کپی‌رایت -->
+            <div class="py-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-amber-900/15">
+                <div class="text-xs text-stone-700 text-center sm:text-right space-y-1">
+                    <div class="font-bold text-stone-900">© تمامی حقوق برای فروشگاه اینترنتی کیدو مارکت محفوظ است.</div>
                     <div>طراحی‌شده برای راحتی والدین و شادی کودکان 🎈</div>
                 </div>
 
                 <!-- نماد اعتماد الکترونیکی (اینماد) -->
-                <div class="flex items-center justify-center shrink-0">
-                    <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9110774&Code=gfXyciOhuz0I15hfIQBCjwzHs5l2Z8ba'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9110774&Code=gfXyciOhuz0I15hfIQBCjwzHs5l2Z8ba' alt='' style='cursor:pointer' code='gfXyciOhuz0I15hfIQBCjwzHs5l2Z8ba'></a>
+                <div class="flex items-center justify-center bg-[#fffdf9]/80 border border-amber-900/15 rounded-2xl px-3 py-2 shrink-0">
+                    <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9110774&Code=gfXyciOhuz0I15hfIQBCjwzHs5l2Z8ba'>
+                        <img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9110774&Code=gfXyciOhuz0I15hfIQBCjwzHs5l2Z8ba' alt='نماد اعتماد الکترونیکی کیدو مارکت' style='cursor:pointer' code='gfXyciOhuz0I15hfIQBCjwzHs5l2Z8ba' class="h-14 w-auto object-contain">
+                    </a>
                 </div>
             </div>
+
+            <!-- متن توضیحی بلند پایین فوتر -->
+            <div class="pt-6 text-[11px] sm:text-xs text-stone-600 leading-7 text-justify">
+                کیدو مارکت فروشگاه تخصصی پوشاک و اکسسوری کودک و نوجوان است که با هدف تسهیل انتخاب لباس مناسب، راحت و بادوام برای رده‌های سنی مختلف طراحی شده است. در کیدو مارکت والدین می‌توانند بر اساس سن، قد و شرایط رشد کودک و نوجوان، سایز مناسب را با اطمینان بیشتری انتخاب کنند و از امکانات کاربردی مانند ثبت پروفایل فرزندان و بهره‌مندی از تخفیف‌های مناسبتی و تولد استفاده نمایند. هدف ما ارائه تجربه‌ای ساده، شفاف و دلنشین از خرید آنلاین لباس کودک و نوجوان با پشتیبانی پاسخگو از طریق سایت و شبکه‌های اجتماعی است.
+            </div>
+
         </div>
     </footer>
 
@@ -539,7 +594,7 @@
 
             <!-- ۱. محصولات -->
             <a href="{% url 'product_list' %}"
-               class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
+               class="order-1 flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
                {% if request.resolver_match.url_name == 'product_list' %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <i class="fa-solid fa-store text-base"></i>
                 <span>محصولات</span>
@@ -547,7 +602,7 @@
 
             <!-- ۲. سبد خرید -->
             <a href="{% url 'cart_detail' %}"
-               class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
+               class="order-3 relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
                {% if request.resolver_match.url_name == 'cart_detail' %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <span class="relative inline-flex items-center justify-center">
                     <i class="fa-solid fa-cart-shopping text-base"></i>
@@ -562,7 +617,7 @@
 
             <!-- ۳. پروفایل -->
             <a href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}"
-               class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
+               class="order-4 flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition
                {% if 'accounts' in request.resolver_match.namespaces %}text-slate-950 font-bold{% else %}text-slate-800 hover:text-slate-950{% endif %}">
                 <i class="fa-regular fa-user text-base"></i>
                 <span>{% if user.is_authenticated %}پروفایل{% else %}حساب کاربری{% endif %}</span>
@@ -570,7 +625,7 @@
 
             <!-- ۴. پشتیبانی (چت) -->
             <button type="button" id="mobile-chat-toggle"
-                    class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-800 hover:text-slate-950 transition cursor-pointer">
+                    class="order-2 relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-800 hover:text-slate-950 transition cursor-pointer">
                 <span class="relative inline-flex items-center justify-center">
                     <i class="fa-solid fa-comments text-base"></i>
                     <span id="mobile-chat-unread-badge"

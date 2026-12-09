@@ -16,7 +16,8 @@
         <h3 class="text-base sm:text-lg font-bold text-stone-800 mb-4 border-b border-amber-900/10 pb-2.5">👤 اطلاعات مشتری و ارسال</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
             <div><span class="text-stone-500 block mb-1">نام گیرنده:</span><strong class="text-stone-800">{{ order.first_name }} {{ order.last_name }}</strong></div>
-            <div><span class="text-stone-500 block mb-1">شماره تماس:</span><strong class="text-stone-800">{{ order.phone|default:"ندارد" }}</strong></div>
+            <div><span class="text-stone-500 block mb-1">شماره تماس:</span><strong class="text-stone-800" dir="ltr">{{ order.phone|default:"ندارد" }}</strong></div>
+            <div><span class="text-stone-500 block mb-1">کد پستی:</span><strong class="text-stone-800" dir="ltr">{{ order.zip_code|default:"ثبت نشده" }}</strong></div>
             <div class="sm:col-span-2 mt-1"><span class="text-stone-500 block mb-1">آدرس دقیق:</span><strong class="text-stone-800 leading-relaxed">{{ order.address|default:"ثبت نشده" }}</strong></div>
         </div>
     </div>
@@ -91,7 +92,17 @@
             <tbody class="divide-y divide-amber-900/10">
                 {% for item in order.items.all %}
                     <tr class="hover:bg-amber-50/40 transition duration-150">
-                        <td class="p-3.5 sm:p-4"><strong class="text-stone-800 block text-xs sm:text-sm">{{ item.product.name }}</strong></td>
+                        <td class="p-3.5 sm:p-4">
+                            {% if item.product %}
+                                <a href="{% url 'product_detail' item.product.pk %}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1.5 font-bold text-stone-800 hover:text-amber-700 transition text-xs sm:text-sm group">
+                                    <span class="underline decoration-amber-500/50 underline-offset-4 group-hover:decoration-amber-600">{{ item.product.name }}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-amber-600 opacity-80 group-hover:opacity-100"></i>
+                                </a>
+                            {% else %}
+                                <span class="text-stone-400 font-bold text-xs sm:text-sm">محصول حذف شده</span>
+                            {% endif %}
+                        </td>
                         <td class="p-3.5 sm:p-4 text-center font-bold text-stone-700 text-xs sm:text-sm">{{ item.quantity }} عدد</td>
                         <td class="p-3.5 sm:p-4 text-stone-500 text-xs sm:text-sm">{{ item.price }} تومان</td>
                         <td class="p-3.5 sm:p-4 text-amber-800 font-bold text-xs sm:text-sm">{{ item.get_cost }} تومان</td>

@@ -211,3 +211,42 @@ SITE_URL = os.environ.get('SITE_URL', 'https://kidomarket.ir')
 
 # settings.py
 ZIBAL_MERCHANT = "6b158067190bbcb56f2e03ad"
+
+
+# نمایش خطاهای ۵۰۰ در لاگ سرور و لاگ‌های حساب کاربری / پیامک
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        'accounts': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    },
+}
+
+IRANPAYAMAK_API_KEY = os.environ.get(
+    "IRANPAYAMAK_API_KEY",
+    "0cK0k9SEIvqTfm7y0usAkrjLH67JhtcoUoqgSI5jdZfyhSXj8T",
+)
+IRANPAYAMAK_PATTERN_CODE = os.environ.get("IRANPAYAMAK_PATTERN_CODE", "rCj9uAErDB")
+IRANPAYAMAK_LINE_NUMBER = os.environ.get("IRANPAYAMAK_LINE_NUMBER", "0911490985")
+IRANPAYAMAK_OTP_ATTR = os.environ.get("IRANPAYAMAK_OTP_ATTR", "code")
+
+IRANPAYAMAK_PROXY_URL = os.environ.get("IRANPAYAMAK_PROXY_URL", "").strip()
+IRANPAYAMAK_PROXIES = (
+    {"http": IRANPAYAMAK_PROXY_URL, "https": IRANPAYAMAK_PROXY_URL}
+    if IRANPAYAMAK_PROXY_URL
+    else None
+)

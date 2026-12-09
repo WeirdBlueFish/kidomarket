@@ -1,48 +1,48 @@
 {% extends "dashboard/dashboard_base.html" %}
 
 {% block dashboard_content %}
-<div class="flex flex-col md:flex-row justify-between md:items-center mb-8 gap-4">
+<div class="flex flex-col sm:flex-row justify-between sm:items-center mb-6 sm:mb-8 gap-4 border-b border-amber-900/10 pb-4">
     <div>
-        <h2 class="text-2xl font-bold text-slate-800">مدیریت محصولات</h2>
-        <p class="text-gray-500 mt-1 text-sm font-bold">لیست تمامی لباس‌های ثبت شده در سیستم</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-800">مدیریت محصولات</h2>
+        <p class="text-stone-500 mt-1 text-xs sm:text-sm font-bold">لیست تمامی لباس‌های ثبت شده در سیستم</p>
     </div>
     <!-- لینک مربوط به افزودن محصول در خط زیر اصلاح شد -->
-    <a href="{% url 'dashboard_product_create' %}" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 px-5 rounded-xl transition shadow-sm flex items-center gap-2">
+    <a href="{% url 'dashboard_product_create' %}" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 px-5 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm self-start sm:self-auto">
         <i class="fa-solid fa-plus"></i> افزودن محصول جدید
     </a>
 </div>
 
 <!-- نوار جستجو و فیلتر -->
-<div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6">
+<div class="bg-[#fffdf9] p-4 rounded-2xl border border-amber-900/15 shadow-sm mb-6">
     <form method="get" class="flex flex-col sm:flex-row gap-3">
-        <input type="text" name="q" value="{{ request.GET.q }}" placeholder="جستجو بر اساس نام محصول..." class="flex-1 p-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-0 outline-none font-sans text-sm transition">
-        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition">
+        <input type="text" name="q" value="{{ request.GET.q }}" placeholder="جستجو بر اساس نام محصول..." class="flex-1 p-3 rounded-xl border border-amber-900/20 bg-amber-50/40 text-stone-800 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white focus:ring-0 outline-none font-sans text-xs sm:text-sm transition">
+        <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-6 rounded-xl transition text-xs sm:text-sm cursor-pointer">
             <i class="fa-solid fa-magnifying-glass"></i> جستجو
         </button>
         {% if request.GET.q %}
-            <a href="{% url 'dashboard_product_list' %}" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-6 rounded-lg transition text-center">حذف فیلتر</a>
+            <a href="{% url 'dashboard_product_list' %}" class="bg-amber-50 hover:bg-amber-100 text-stone-700 border border-amber-900/15 font-bold py-3 px-6 rounded-xl transition text-center text-xs sm:text-sm">حذف فیلتر</a>
         {% endif %}
     </form>
 </div>
 
 <!-- جدول محصولات -->
-<div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+<div class="bg-[#fffdf9] rounded-3xl border border-amber-900/15 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-right whitespace-nowrap">
-            <thead class="bg-slate-50 text-slate-600 border-b border-gray-200">
+            <thead class="bg-amber-50/80 text-stone-700 border-b border-amber-900/10">
                 <tr>
-                    <th class="p-4 font-bold text-sm w-16">عکس</th>
-                    <th class="p-4 font-bold text-sm">نام محصول</th>
-                    <th class="p-4 font-bold text-sm">شعبه / رده سنی</th>
-                    <th class="p-4 font-bold text-sm">قیمت پایه</th>
-                    <th class="p-4 font-bold text-sm text-center">عملیات</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm w-16">عکس</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm">نام محصول</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm">شعبه / رده سنی</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm">قیمت پایه</th>
+                    <th class="p-3.5 sm:p-4 font-bold text-xs sm:text-sm text-center">عملیات</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
+            <tbody class="divide-y divide-amber-900/10">
                 {% for product in products %}
-                    <tr class="hover:bg-slate-50 transition duration-150">
-                        <td class="p-4">
-                            <div class="w-16 h-16 rounded-lg overflow-hidden bg-slate-100 shrink-0">
+                    <tr class="hover:bg-amber-50/40 transition duration-150">
+                        <td class="p-3.5 sm:p-4">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-amber-50 border border-amber-900/10 shrink-0">
                                 {% if product.images.first %}
                                     <!-- نمایش عکس از سیستم جدید گالری -->
                                     <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
@@ -50,37 +50,37 @@
                                     <!-- نمایش عکس از سیستم قدیمی برای محصولات قبل -->
                                     <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
                                 {% else %}
-                                    <div class="w-full h-full flex items-center justify-center text-slate-400 text-xs font-bold">
+                                    <div class="w-full h-full flex items-center justify-center text-stone-400 text-[11px] font-bold">
                                         بدون عکس
                                     </div>
                                 {% endif %}
                             </div>
                         </td>
-                        <td class="p-4">
-                            <strong class="text-slate-800 block">{{ product.name }}</strong>
-                            <span class="text-xs text-gray-500">کد: {{ product.id }}</span>
+                        <td class="p-3.5 sm:p-4">
+                            <strong class="text-stone-800 block text-xs sm:text-sm">{{ product.name }}</strong>
+                            <span class="text-xs text-stone-500">کد: {{ product.id }}</span>
                         </td>
-                        <td class="p-4">
-                            <span class="block text-sm font-bold {% if product.gender == 'girl' %}text-pink-500{% elif product.gender == 'boy' %}text-orange-500{% else %}text-slate-500{% endif %}">
+                        <td class="p-3.5 sm:p-4">
+                            <span class="block text-xs sm:text-sm font-bold {% if product.gender == 'girl' %}text-amber-700{% elif product.gender == 'boy' %}text-amber-900{% else %}text-stone-600{% endif %}">
                                 {% if product.gender == 'boy' %}پسرونه{% elif product.gender == 'girl' %}دخترونه{% else %}اسپرت{% endif %}
                             </span>
-                            <span class="text-xs text-gray-500">{{ product.min_age }} تا {{ product.max_age }} سال</span>
+                            <span class="text-xs text-stone-500">{{ product.min_age }} تا {{ product.max_age }} سال</span>
                         </td>
-                        <td class="p-4 text-emerald-600 font-bold">{{ product.price }} تومان</td>
-                        <td class="p-4 text-center">
+                        <td class="p-3.5 sm:p-4 text-amber-800 font-bold text-xs sm:text-sm">{{ product.price }} تومان</td>
+                        <td class="p-3.5 sm:p-4 text-center">
                             <div class="flex justify-center gap-2">
-                                <a href="{% url 'dashboard_product_edit' product.id %}" class="w-8 h-8 flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-500 hover:text-white rounded-lg transition" title="ویرایش">
-                                    <i class="fa-solid fa-pen text-sm"></i>
+                                <a href="{% url 'dashboard_product_edit' product.id %}" class="w-8 h-8 flex items-center justify-center bg-amber-50 text-amber-800 border border-amber-900/15 hover:bg-amber-500 hover:text-white rounded-lg transition text-xs sm:text-sm" title="ویرایش">
+                                    <i class="fa-solid fa-pen"></i>
                                 </a>
-                                <a href="{% url 'dashboard_product_delete' product.id %}" class="w-8 h-8 flex items-center justify-center bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-lg transition" title="حذف">
-                                    <i class="fa-solid fa-trash text-sm"></i>
+                                <a href="{% url 'dashboard_product_delete' product.id %}" class="w-8 h-8 flex items-center justify-center bg-red-50 text-red-600 border border-red-200/70 hover:bg-red-600 hover:text-white rounded-lg transition text-xs sm:text-sm" title="حذف">
+                                    <i class="fa-solid fa-trash"></i>
                                 </a>
                             </div>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="5" class="p-8 text-center text-gray-500 font-bold">هیچ محصولی یافت نشد.</td>
+                        <td colspan="5" class="p-8 text-center text-stone-500 font-bold text-xs sm:text-sm">هیچ محصولی یافت نشد.</td>
                     </tr>
                 {% endfor %}
             </tbody>
@@ -92,11 +92,11 @@
 {% if products.has_other_pages %}
 <div class="flex justify-center gap-2 mt-6">
     {% if products.has_previous %}
-        <a href="?page={{ products.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="px-4 py-2 bg-white border border-gray-200 text-slate-700 rounded-lg hover:bg-slate-50 font-bold transition">قبلی</a>
+        <a href="?page={{ products.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="px-4 py-2 bg-[#fffdf9] border border-amber-900/15 text-stone-700 rounded-xl hover:bg-amber-50 font-bold transition text-xs sm:text-sm">قبلی</a>
     {% endif %}
-    <span class="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold">{{ products.number }}</span>
+    <span class="px-4 py-2 bg-amber-500 text-white rounded-xl font-bold text-xs sm:text-sm">{{ products.number }}</span>
     {% if products.has_next %}
-        <a href="?page={{ products.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="px-4 py-2 bg-white border border-gray-200 text-slate-700 rounded-lg hover:bg-slate-50 font-bold transition">بعدی</a>
+        <a href="?page={{ products.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="px-4 py-2 bg-[#fffdf9] border border-amber-900/15 text-stone-700 rounded-xl hover:bg-amber-50 font-bold transition text-xs sm:text-sm">بعدی</a>
     {% endif %}
 </div>
 {% endif %}

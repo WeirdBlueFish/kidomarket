@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>انتقال به درگاه پرداخت | کیدومارکت</title>
+    <title>تایید اطلاعات و ورود به درگاه | کیدومارکت</title>
 
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -17,32 +17,114 @@
         }
     </script>
 </head>
-<body class="bg-amber-50/60 font-sans flex items-center justify-center min-h-screen px-4">
+<body class="bg-amber-50/60 font-sans text-stone-800 min-h-screen py-8 px-4">
 
-    <div class="bg-white w-full max-w-md p-8 md:p-10 rounded-2xl border-t-8 border-amber-500 shadow-xl text-center">
-        <h2 class="text-2xl font-bold text-stone-800 mb-2">پرداخت آنلاین سفارش #{{ order.id }}</h2>
-        <p class="text-stone-500 mb-6">فروشگاه پوشاک کودک کیدومارکت</p>
+    <div class="max-w-3xl mx-auto bg-[#fffdf9] p-6 sm:p-8 md:p-10 rounded-3xl border-t-8 border-amber-500 shadow-xl border border-amber-900/15">
+
+        <!-- هدر -->
+        <div class="text-center pb-5 mb-6 border-b border-amber-900/10">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 mb-1.5">
+                بررسی نهایی سفارش #{{ order.id }}
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-600">
+                فروشگاه پوشاک کودک کیدومارکت — لطفاً آدرس، شماره تماس و مبلغ را پیش از ورود به درگاه تایید کنید.
+            </p>
+        </div>
 
         {% if error %}
-            <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-4 mb-6 text-right">
+            <div class="bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm rounded-2xl p-4 mb-6 text-right">
                 {{ error }}
             </div>
         {% endif %}
 
-        <div class="bg-amber-50/70 border border-amber-900/10 rounded-xl p-5 mb-6">
-            <span class="text-stone-500 block mb-2">مبلغ قابل پرداخت:</span>
-            <strong class="text-2xl text-stone-900">{{ total_price }} تومان</strong>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+
+            <!-- مشخصات تحویل و تماس -->
+            <div class="bg-amber-50/50 border border-amber-900/10 rounded-2xl p-4 space-y-3 text-xs sm:text-sm">
+                <h3 class="font-bold text-stone-900 text-sm pb-2 border-b border-amber-900/10">
+                    مشخصات گیرنده و آدرس
+                </h3>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-stone-500">گیرنده:</span>
+                    <strong class="text-stone-900">{{ order.first_name }} {{ order.last_name }}</strong>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-stone-500">شماره موبایل:</span>
+                    <strong class="text-stone-900" dir="ltr">{{ order.phone }}</strong>
+                </div>
+
+                <div class="pt-1 space-y-1">
+                    <span class="text-stone-500 block">آدرس دقیق:</span>
+                    <p class="text-stone-800 bg-white/90 border border-amber-900/10 rounded-xl p-2.5 leading-relaxed">
+                        {{ order.address }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- خلاصه مبالغ و اقلام -->
+            <div class="bg-amber-50/50 border border-amber-900/10 rounded-2xl p-4 flex flex-col justify-between space-y-4 text-xs sm:text-sm">
+                <div>
+                    <h3 class="font-bold text-stone-900 text-sm pb-2 mb-3 border-b border-amber-900/10">
+                        اقلام و جزئیات قیمت
+                    </h3>
+
+                    <div class="space-y-2 max-h-40 overflow-y-auto pl-1">
+                        {% for item in order.items.all %}
+                            <div class="flex items-start justify-between gap-2 py-1.5 border-b border-amber-900/5 last:border-b-0">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-stone-800 truncate">{{ item.product.name }}</div>
+                                    <div class="text-[11px] text-stone-500">
+                                        {% if item.product_size %}سایز: {{ item.product_size.name }} • {% endif %}تعداد: {{ item.quantity }}
+                                    </div>
+                                </div>
+                                <span class="font-medium text-stone-800 shrink-0">
+                                    {{ item.price|floatformat:0 }} تومان
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-3 border-t border-amber-900/15">
+                    {% if order.shipping_cost is not None %}
+                        <div class="flex items-center justify-between text-stone-600">
+                            <span>هزینه ارسال:</span>
+                            <span class="font-medium text-stone-800">
+                                {% if order.shipping_cost > 0 %}
+                                    {{ order.shipping_cost|floatformat:0 }} تومان
+                                {% else %}
+                                    رایگان
+                                {% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="font-bold text-stone-900">مبلغ قابل پرداخت:</span>
+                        <strong class="text-lg sm:text-xl font-extrabold text-amber-900">
+                            {{ total_price }} تومان
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
+        <!-- دکمه‌های اقدام -->
         <form method="post" class="flex flex-col sm:flex-row gap-3">
             {% csrf_token %}
-            <button type="submit" name="pay" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-4 rounded-xl transition duration-300 shadow-sm">
+            <button type="submit" name="pay"
+                    class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 px-4 rounded-xl transition duration-300 shadow-sm cursor-pointer">
                 ورود به درگاه زیبال
             </button>
-            <button type="submit" name="cancel" class="flex-1 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold py-3.5 px-4 rounded-xl transition duration-300">
+            <button type="submit" name="cancel"
+                    class="flex-1 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold py-3.5 px-4 rounded-xl transition duration-300 cursor-pointer">
                 انصراف
             </button>
         </form>
+
     </div>
 
 </body>
