@@ -18,7 +18,7 @@ if env_path.exists():
         key = key.strip()
         value = value.strip().strip('"').strip("'")
         os.environ.setdefault(key, value)
-        
+
 # در سرور متغیر محیطی PRODUCTION=True را ست کن؛ در لوکال False یا تعریف‌نشده بماند
 IS_PRODUCTION = os.environ.get('PRODUCTION', '').lower() in ('true', '1', 'yes')
 
@@ -228,3 +228,10 @@ ZIBAL_MERCHANT = "6b158067190bbcb56f2e03ad"
 SMSIR_API_KEY = os.environ.get("SMSIR_API_KEY", "")
 SMSIR_TEMPLATE_ID = int(os.environ.get("SMSIR_TEMPLATE_ID", ""))
 SMSIR_OTP_PARAM_NAME = os.environ.get("SMSIR_OTP_PARAM_NAME", "")
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_otp_cache",
+    }
+}
