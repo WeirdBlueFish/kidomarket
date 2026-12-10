@@ -15,6 +15,7 @@ from coupens.forms import CouponAdminForm
 from django.contrib import messages
 from orders.models import ShippingSetting
 from core.telegram_utils import post_product_to_channel
+from accounts.sms import send_order_status_sms
 
 @staff_member_required
 def dashboard_home(request):
@@ -136,15 +137,22 @@ def dashboard_order_detail(request, pk):
     order = get_object_or_404(Order, id=pk)
 
     if request.method == 'POST':
+        old_status = order.status
         new_status = request.POST.get('status')
         tracking_code = request.POST.get('tracking_code', '').strip()
         valid_statuses = [choice[0] for choice in Order.STATUS_CHOICES]
 
+        status_changed = False
         if new_status in valid_statuses:
+            status_changed = (new_status != old_status)
             order.status = new_status
 
         order.tracking_code = tracking_code if tracking_code else None
         order.save()
+
+        if status_changed:
+            send_order_status_sms(order, tracking_code=order.tracking_code or "")
+
         messages.success(request, 'وضعیت سفارش و کد رهگیری با موفقیت ذخیره شد.')
         return redirect('dashboard_order_detail', pk=order.id)
 

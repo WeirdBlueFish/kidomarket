@@ -7,7 +7,7 @@ from django.urls import reverse
 from orders.models import Order
 from core.telegram_utils import notify_new_order, notify_low_stock
 from .models import ZibalTransaction
-
+from accounts.sms import send_order_status_sms
 
 def payment_process(request, order_id):
     order = get_object_or_404(Order, id=order_id)
@@ -78,7 +78,7 @@ def payment_callback(request):
     track_id = request.GET.get("trackId")
     status_param = request.GET.get("status")
     success_param = request.GET.get("success")
-
+    
     if not track_id:
         return render(
             request,
@@ -172,11 +172,8 @@ def payment_callback(request):
                 # ارسال فاکتور سفارش به ربات مدیریت تلگرام
                 notify_new_order(locked_order)
 
-            tx.is_verified = True
-            tx.status = int(verify_data.get("status", 1))
-            tx.ref_number = str(verify_data.get("refNumber") or "")
-            tx.card_number = str(verify_data.get("cardNumber") or "")
-            tx.save()
+                # ارسال پیامک اطلاع‌رسانی ثبت/پرداخت سفارش برای خریدار
+                send_order_status_sms(locked_order, tracking_code=locked_order.tracking_code or "")
 
         return render(
             request,
