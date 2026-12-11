@@ -229,6 +229,9 @@ SMSIR_API_KEY = os.environ.get("SMSIR_API_KEY", "")
 SMSIR_TEMPLATE_ID = int(os.environ.get("SMSIR_TEMPLATE_ID", ""))
 SMSIR_OTP_PARAM_NAME = os.environ.get("SMSIR_OTP_PARAM_NAME", "")
 
+_order_tpl = os.environ.get("SMSIR_ORDER_TEMPLATE_ID", "413788").strip()
+SMSIR_ORDER_TEMPLATE_ID = int(_order_tpl) if _order_tpl.isdigit() else 413788
+
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
