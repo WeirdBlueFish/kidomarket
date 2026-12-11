@@ -9,6 +9,7 @@ from core.telegram_utils import notify_new_order, notify_low_stock
 from .models import ZibalTransaction
 from accounts.sms import send_order_status_sms
 
+
 def payment_process(request, order_id):
     order = get_object_or_404(Order, id=order_id)
 
@@ -78,7 +79,7 @@ def payment_callback(request):
     track_id = request.GET.get("trackId")
     status_param = request.GET.get("status")
     success_param = request.GET.get("success")
-    
+
     if not track_id:
         return render(
             request,
@@ -166,15 +167,31 @@ def payment_callback(request):
 
                         if size_in_db.stock <= 0:
                             size_in_db.stock = 0
-                            notify_low_stock(size_in_db)
+                            try:
+                                notify_low_stock(size_in_db)
+                            except Exception as e:
+                                print(f"Low stock Telegram error: {e}")
                         size_in_db.save()
 
                 # ارسال فاکتور سفارش به ربات مدیریت تلگرام
-                notify_new_order(locked_order)
+                try:
+                    notify_new_order(locked_order)
+                except Exception as e:
+                    print(f"New order Telegram error: {e}")
 
                 # ارسال پیامک اطلاع‌رسانی ثبت/پرداخت سفارش برای خریدار
-                send_order_status_sms(locked_order, tracking_code=locked_order.tracking_code or "")
+                try:
+                    send_order_status_sms(locked_order)
+                except Exception as e:
+                    print(f"Order status SMS error: {e}")
 
+        tx.is_verified = True
+        tx.status = result_code
+        if verify_data.get("refNumber") is not None:
+            tx.ref_number = str(verify_data.get("refNumber"))
+        tx.save(update_fields=["is_verified", "status", "ref_number"])
+
+        order.refresh_from_db()
         return render(
             request,
             "payment/result.html",
