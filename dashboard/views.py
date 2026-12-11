@@ -151,7 +151,10 @@ def dashboard_order_detail(request, pk):
         order.save()
 
         if status_changed:
-            send_order_status_sms(order, tracking_code=order.tracking_code or "")
+            try:
+                send_order_status_sms(order)
+            except Exception as e:
+                print(f"Order status SMS error in dashboard: {e}")
 
         messages.success(request, 'وضعیت سفارش و کد رهگیری با موفقیت ذخیره شد.')
         return redirect('dashboard_order_detail', pk=order.id)
