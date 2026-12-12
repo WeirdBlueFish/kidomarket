@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from accounts.sms import send_admin_support_alert_sms
+from accounts.sms import send_order_status_sms
 from core.telegram_utils import is_telegram_enabled, send_support_message_to_admin
 from .models import ChatMessage, ChatSession
 
@@ -71,10 +71,10 @@ def _get_admin_support_phone():
     return ""
 
 
-from accounts.sms import send_order_status_sms
-
-
 def _send_admin_support_sms(session, msg):
+    """
+    ارسال پیامک اطلاع‌رسانی پیام جدید پشتیبانی به ادمین با همان قالب تاییدشده سفارش (ORDERID / STATUS).
+    """
     admin_phone = _get_admin_support_phone()
     if not admin_phone:
         return
@@ -86,24 +86,28 @@ def _send_admin_support_sms(session, msg):
     if cooldown > 0:
         cache.set(cache_key, 1, timeout=cooldown)
 
-    customer_label = (session.customer_name or "مهمان").strip()
+    customer_label = (session.customer_name or "مهمان").strip()[:25]
+    snippet = re.sub(r"\s+", " ", (msg.text or "").strip())[:25]
+    status_badge = f"پشتیبانی | {customer_label}"
+    if snippet:
+        status_badge = f"{status_badge}: {snippet}"
 
-    class _SupportAlertOrder:
-        def __init__(self, phone_val, ticket_id, sender_val):
+    class _SupportAlertPayload:
+        def __init__(self, phone_val, ticket_id, status_text):
             self.phone = phone_val
-            self.id = f"تیکت#{ticket_id}"
-            self.status = "support_alert"
-            self._label = f"پیام جدید از {sender_val}"
+            self.id = f"پشتیبانی#{ticket_id}"
+            self.status = "support_message"
+            self._status_text = status_text[:60]
 
         def get_status_display(self):
-            return self._label
+            return self._status_text
 
-    alert_obj = _SupportAlertOrder(admin_phone, session.id, customer_label)
+    payload_obj = _SupportAlertPayload(admin_phone, session.id, status_badge)
 
     def _worker():
         close_old_connections()
         try:
-            send_order_status_sms(alert_obj)
+            send_order_status_sms(payload_obj)
         finally:
             close_old_connections()
 
