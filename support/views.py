@@ -1,7 +1,10 @@
 import json
+import os
 import re
+import threading
 from django.conf import settings
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.cache import cache
 from django.db import close_old_connections
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -13,12 +16,16 @@ from django.views.decorators.http import require_GET, require_POST
 from core.telegram_utils import is_telegram_enabled, send_support_message_to_admin
 from .models import ChatMessage, ChatSession
 
-# اگر در accounts/sms.py تابع ارسال پیامک دارید می‌توانید از آن استفاده کنید؛
-# اینجا با try import گذاشتم تا اگر نام یا امضای تابع متفاوت بود خطا ندهد.
+# تلاش برای ایمپورت توابع پیامک موجود در پروژه (sms.ir)
 try:
     from accounts.sms import send_order_status_sms  # noqa: F401
 except Exception:
     pass
+
+try:
+    from accounts.sms import send_sms as _project_send_sms  # noqa: F401
+except Exception:
+    _project_send_sms = None
 
 
 def _is_staff_or_admin(user):
@@ -66,12 +73,79 @@ def _get_or_create_session(request, customer_name="", phone=""):
     return session
 
 
+def _get_admin_support_phone():
+    for attr in ("ADMIN_SUPPORT_PHONE", "ADMIN_PHONE", "SMS_ADMIN_PHONE"):
+        val = getattr(settings, attr, "") or os.environ.get(attr, "")
+        if str(val).strip():
+            return str(val).strip()
+    return ""
+
+
+def _send_admin_support_sms(session, msg):
+    """
+    ارسال پیامک اطلاع‌رسانی پیام جدید پشتیبانی به شماره ادمین در پس‌زمینه.
+    """
+    admin_phone = _get_admin_support_phone()
+    if not admin_phone:
+        return
+
+    cooldown = int(getattr(settings, "SUPPORT_SMS_COOLDOWN_SECONDS", 300))
+    cache_key = f"support_admin_sms_cooldown_{session.id}"
+    if cooldown > 0 and cache.get(cache_key):
+        return
+    if cooldown > 0:
+        cache.set(cache_key, 1, timeout=cooldown)
+
+    customer_label = (session.customer_name or "مهمان").strip()
+    phone_label = (session.phone or "-").strip()
+    snippet = re.sub(r"\s+", " ", (msg.text or "").strip())[:70]
+    sms_text = f"پشتیبانی کیدومارکت - تیکت #{session.id}\n{customer_label} ({phone_label}):\n{snippet}"
+
+    def _worker():
+        close_old_connections()
+        try:
+            if callable(_project_send_sms):
+                _project_send_sms(admin_phone, sms_text)
+                return
+
+            # fallback مستقیم با API پیامک sms.ir در صورت وجود کلید/خط ارسال
+            api_key = getattr(settings, "SMSIR_API_KEY", "") or os.environ.get("SMSIR_API_KEY", "")
+            line_number = getattr(settings, "SMSIR_LINE_NUMBER", "") or os.environ.get("SMSIR_LINE_NUMBER", "")
+            if api_key and line_number:
+                import requests
+                headers = {
+                    "X-API-KEY": api_key.strip(),
+                    "Content-Type": "application/json",
+                }
+                payload = {
+                    "lineNumber": int(line_number),
+                    "messageText": sms_text,
+                    "mobiles": [admin_phone],
+                }
+                resp = requests.post(
+                    "https://api.sms.ir/v1/send/bulk",
+                    json=payload,
+                    headers=headers,
+                    timeout=6,
+                )
+                if resp.status_code not in (200, 201):
+                    print(f"⚠️ Support Admin SMS non-200: {resp.status_code} - {resp.text[:150]}")
+            else:
+                print(f"ℹ️ Support Admin SMS skipped: no SMS helper or SMSIR config found.")
+        except Exception as e:
+            print(f"⚠️ Support Admin SMS failed: {e}")
+        finally:
+            close_old_connections()
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
 def _notify_admin_fallback(session, msg):
     """
-    وقتی تلگرام غیرفعال است، پیام را برای بررسی در داشبورد/ادمین آماده نگه می‌دارد.
-    در صورت نیاز می‌توانید ارسال پیامک به شماره ادمین را هم اینجا اضافه کنید.
+    وقتی تلگرام غیرفعال است، پیام را برای بررسی در داشبورد ثبت می‌کند و در صورت تنظیم شماره ادمین، پیامک می‌زند.
     """
     print(f"📩 [Support New Ticket #{session.id}] از {session.customer_name}: {msg.text[:120]}")
+    _send_admin_support_sms(session, msg)
 
 
 @require_POST
@@ -174,10 +248,6 @@ def get_messages_view(request):
 @user_passes_test(_is_staff_or_admin)
 @require_POST
 def reply_ticket_view(request, session_id):
-    """
-    ثبت پاسخ پشتیبانی از داشبورد یا پنل مدیریت برای یک تیکت مشخص.
-    هم درخواست فرم معمولی (POST + redirect) و هم درخواست JSON/AJAX را پشتیبانی می‌کند.
-    """
     session = get_object_or_404(ChatSession, id=session_id)
 
     try:
