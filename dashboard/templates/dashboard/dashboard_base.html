@@ -88,6 +88,20 @@
                 <i class="fa-solid fa-truck-fast w-5 text-center"></i>
                 <span>تنظیمات ارسال</span>
             </a>
+
+            <a href="{% url 'dashboard_support_list' %}"
+               class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-bold transition {% if 'support' in url_name %}bg-amber-500 text-stone-950 shadow-sm{% else %}text-stone-300 hover:bg-stone-800 hover:text-amber-300{% endif %}">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-headset w-5 text-center"></i>
+                    <span>پشتیبانی آنلاین</span>
+                </span>
+                {% if unanswered_tickets_count %}
+                    <span class="px-2 py-0.5 text-[11px] font-extrabold rounded-full {% if 'support' in url_name %}bg-stone-950 text-amber-400{% else %}bg-amber-500 text-stone-950{% endif %}">
+                        {{ unanswered_tickets_count }}
+                    </span>
+                {% endif %}
+            </a>
+            
         </nav>
         {% endwith %}
 

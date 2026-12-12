@@ -21,4 +21,6 @@ urlpatterns = [
     path('notifications/', views.dashboard_notification_list, name='dashboard_notification_list'),
     path('notifications/<int:pk>/toggle/', views.dashboard_notification_toggle, name='dashboard_notification_toggle'),
     path('shipping/', views.dashboard_shipping_settings, name='dashboard_shipping_settings'),
+    path("support/", views.dashboard_support_list, name="dashboard_support_list"),
+    path("support/<int:session_id>/toggle/", views.dashboard_support_toggle_status, name="dashboard_support_toggle_status"),
 ]

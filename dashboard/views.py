@@ -347,3 +347,132 @@ def dashboard_shipping_settings(request):
             messages.error(request, 'لطفاً فقط عدد معتبر وارد کنید.')
 
     return render(request, 'dashboard/shipping_settings.html', {'setting': setting})
+
+from django.db.models import Exists, OuterRef, Q
+from support.models import ChatMessage, ChatSession
+
+open_tickets = (
+    ChatSession.objects.filter(is_open=True)
+    .prefetch_related("messages")
+    .annotate(
+        has_unanswered_customer_msg=Exists(
+            ChatMessage.objects.filter(
+                session=OuterRef("pk"),
+                sender="customer",
+                id__gt=OuterRef("messages__id"),
+            )
+        )
+    )
+    .order_by("-updated_at", "-id")
+)
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db.models import Exists, OuterRef, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from support.models import ChatMessage, ChatSession
+
+
+def _is_staff(user):
+    return bool(user and user.is_authenticated and (user.is_staff or user.is_superuser))
+
+
+def get_unanswered_tickets_count():
+    """تعداد نشست‌های بازی که آخرین پیامشان از طرف مشتری بوده است."""
+    last_msg_sender = (
+        ChatMessage.objects.filter(session=OuterRef("pk"))
+        .order_by("-id")
+        .values("sender")[:1]
+    )
+    return (
+        ChatSession.objects.filter(is_open=True)
+        .annotate(last_sender=last_msg_sender)
+        .filter(last_sender="customer")
+        .count()
+    )
+
+
+@login_required
+@user_passes_test(_is_staff)
+def dashboard_support_list(request):
+    status_filter = request.GET.get("status", "open")  # open | closed | all
+    q = (request.GET.get("q") or "").strip()
+
+    last_msg_sender = (
+        ChatMessage.objects.filter(session=OuterRef("pk"))
+        .order_by("-id")
+        .values("sender")[:1]
+    )
+
+    qs = (
+        ChatSession.objects.select_related("user")
+        .prefetch_related("messages")
+        .annotate(
+            last_sender=last_msg_sender,
+            needs_reply=Exists(
+                ChatMessage.objects.filter(
+                    session=OuterRef("pk"),
+                    id=OuterRef("messages__id"),
+                )
+            ),
+        )
+    )
+
+    if status_filter == "open":
+        qs = qs.filter(is_open=True)
+    elif status_filter == "closed":
+        qs = qs.filter(is_open=False)
+
+    if q:
+        qs = qs.filter(
+            Q(id__icontains=q)
+            | Q(customer_name__icontains=q)
+            | Q(phone__icontains=q)
+            | Q(messages__text__icontains=q)
+        ).distinct()
+
+    tickets = list(qs.order_by("-updated_at", "-id"))
+    for t in tickets:
+        msgs = list(t.messages.all())
+        t.last_msg = msgs[-1] if msgs else None
+        t.awaiting_admin = bool(t.is_open and t.last_msg and t.last_msg.sender == "customer")
+
+    selected_id = request.GET.get("ticket")
+    selected_ticket = None
+    if selected_id and selected_id.isdigit():
+        selected_ticket = get_object_or_404(
+            ChatSession.objects.prefetch_related("messages"),
+            id=int(selected_id),
+        )
+    elif tickets:
+        selected_ticket = tickets[0]
+
+    return render(
+        request,
+        "dashboard/support_tickets.html",
+        {
+            "tickets": tickets,
+            "selected_ticket": selected_ticket,
+            "status_filter": status_filter,
+            "search_query": q,
+            "unanswered_tickets_count": get_unanswered_tickets_count(),
+        },
+    )
+
+
+@login_required
+@user_passes_test(_is_staff)
+@require_POST
+def dashboard_support_toggle_status(request, session_id):
+    session = get_object_or_404(ChatSession, id=session_id)
+    session.is_open = not session.is_open
+    session.updated_at = timezone.now()
+    session.save(update_fields=["is_open", "updated_at"])
+    messages.success(
+        request,
+        f"وضعیت تیکت #{session.id} به «{'باز' if session.is_open else 'بسته'}» تغییر کرد.",
+    )
+    return redirect(f"/dashboard/support/?ticket={session.id}")
