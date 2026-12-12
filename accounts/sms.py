@@ -131,3 +131,48 @@ def send_order_status_sms(order) -> bool:
     except Exception:
         logger.exception("Error while sending order SMS for order #%s", order.id)
         return False
+
+
+def send_admin_support_alert_sms(phone: str, message_text: str) -> bool:
+    """ارسال پیامک متن‌باز (بدون قالب) برای اطلاع‌رسانی پیام جدید پشتیبانی به ادمین."""
+    target_phone = (phone or "").strip()
+    if not target_phone:
+        return False
+
+    api_key = getattr(settings, "SMSIR_API_KEY", "").strip()
+    line_number = getattr(settings, "SMSIR_LINE_NUMBER", None)
+
+    if settings.DEBUG and not api_key:
+        logger.info("DEV Support Alert SMS -> phone=%s text=%s", target_phone, message_text)
+        return True
+
+    if not api_key or not line_number:
+        logger.warning(
+            "sms.ir free-text alert skipped (missing api_key or SMSIR_LINE_NUMBER) | phone=%s",
+            target_phone,
+        )
+        return False
+
+    client = SmsIr(api_key=api_key)
+    try:
+        response = client.send_bulk(
+            message_text=str(message_text),
+            mobiles=[target_phone],
+            line_number=int(line_number),
+        )
+        status_code = getattr(response, "status_code", None)
+        if status_code in (200, 201):
+            logger.info("Support alert SMS sent | phone=%s | http=%s", target_phone, status_code)
+            return True
+
+        body = getattr(response, "text", None) or str(response)
+        logger.error(
+            "Support alert SMS failed | phone=%s | http=%s | body=%s",
+            target_phone,
+            status_code,
+            body,
+        )
+        return False
+    except Exception:
+        logger.exception("Error while sending free-text support SMS to %s", target_phone)
+        return False

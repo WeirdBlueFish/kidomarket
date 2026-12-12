@@ -13,19 +13,9 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from accounts.sms import send_admin_support_alert_sms
 from core.telegram_utils import is_telegram_enabled, send_support_message_to_admin
 from .models import ChatMessage, ChatSession
-
-# تلاش برای ایمپورت توابع پیامک موجود در پروژه (sms.ir)
-try:
-    from accounts.sms import send_order_status_sms  # noqa: F401
-except Exception:
-    pass
-
-try:
-    from accounts.sms import send_sms as _project_send_sms  # noqa: F401
-except Exception:
-    _project_send_sms = None
 
 
 def _is_staff_or_admin(user):
@@ -82,9 +72,6 @@ def _get_admin_support_phone():
 
 
 def _send_admin_support_sms(session, msg):
-    """
-    ارسال پیامک اطلاع‌رسانی پیام جدید پشتیبانی به شماره ادمین در پس‌زمینه.
-    """
     admin_phone = _get_admin_support_phone()
     if not admin_phone:
         return
@@ -104,36 +91,7 @@ def _send_admin_support_sms(session, msg):
     def _worker():
         close_old_connections()
         try:
-            if callable(_project_send_sms):
-                _project_send_sms(admin_phone, sms_text)
-                return
-
-            # fallback مستقیم با API پیامک sms.ir در صورت وجود کلید/خط ارسال
-            api_key = getattr(settings, "SMSIR_API_KEY", "") or os.environ.get("SMSIR_API_KEY", "")
-            line_number = getattr(settings, "SMSIR_LINE_NUMBER", "") or os.environ.get("SMSIR_LINE_NUMBER", "")
-            if api_key and line_number:
-                import requests
-                headers = {
-                    "X-API-KEY": api_key.strip(),
-                    "Content-Type": "application/json",
-                }
-                payload = {
-                    "lineNumber": int(line_number),
-                    "messageText": sms_text,
-                    "mobiles": [admin_phone],
-                }
-                resp = requests.post(
-                    "https://api.sms.ir/v1/send/bulk",
-                    json=payload,
-                    headers=headers,
-                    timeout=6,
-                )
-                if resp.status_code not in (200, 201):
-                    print(f"⚠️ Support Admin SMS non-200: {resp.status_code} - {resp.text[:150]}")
-            else:
-                print(f"ℹ️ Support Admin SMS skipped: no SMS helper or SMSIR config found.")
-        except Exception as e:
-            print(f"⚠️ Support Admin SMS failed: {e}")
+            send_admin_support_alert_sms(phone=admin_phone, message_text=sms_text)
         finally:
             close_old_connections()
 
@@ -141,9 +99,6 @@ def _send_admin_support_sms(session, msg):
 
 
 def _notify_admin_fallback(session, msg):
-    """
-    وقتی تلگرام غیرفعال است، پیام را برای بررسی در داشبورد ثبت می‌کند و در صورت تنظیم شماره ادمین، پیامک می‌زند.
-    """
     print(f"📩 [Support New Ticket #{session.id}] از {session.customer_name}: {msg.text[:120]}")
     _send_admin_support_sms(session, msg)
 
