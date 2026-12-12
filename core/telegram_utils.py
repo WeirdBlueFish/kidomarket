@@ -26,21 +26,24 @@ def _get_proxies():
     return {"http": proxy_url, "https": proxy_url}
 
 
-def _is_telegram_enabled():
+def is_telegram_enabled():
     raw = getattr(settings, "TELEGRAM_ENABLED", None)
     if raw is None:
         raw = os.environ.get("TELEGRAM_ENABLED", "")
+
+    explicitly_enabled = False
     if isinstance(raw, bool):
-        return raw
-    if str(raw).strip().lower() in ("0", "false", "no", "off"):
-        return False
-    # اگر رله یا پروکسی تعریف شده باشد، فعال است؛ در غیر این صورت برای جلوگیری از قفل شدن لاگ/ترد رد می‌شود
-    return bool(_get_relay_url() or _get_proxies())
+        explicitly_enabled = raw
+    elif str(raw).strip().lower() in ("1", "true", "yes", "on"):
+        explicitly_enabled = True
+
+    # فعلاً تا زمان داشتن رله یا پروکسی معتبر، غیرفعال نگه داشته می‌شود
+    return explicitly_enabled and bool(_get_relay_url() or _get_proxies())
 
 
 def _post_telegram(method, payload, files=None, timeout=6):
     token = _get_bot_token()
-    if not token or not _is_telegram_enabled():
+    if not token or not is_telegram_enabled():
         return None
 
     relay_url = _get_relay_url()
@@ -48,7 +51,6 @@ def _post_telegram(method, payload, files=None, timeout=6):
 
     try:
         if relay_url:
-            # رله انتظار دارد method, token, payload و (در صورت وجود) فایل را دریافت کند
             relay_data = {
                 "method": method,
                 "token": token,
@@ -79,16 +81,22 @@ def _post_telegram(method, payload, files=None, timeout=6):
 
 
 def _send_request(method, payload, files=None):
+    if not is_telegram_enabled():
+        return
     _post_telegram(method, payload, files=files, timeout=6)
 
 
 def run_async(func, *args, **kwargs):
+    if not is_telegram_enabled():
+        return
     thread = threading.Thread(target=func, args=args, kwargs=kwargs, daemon=True)
     thread.start()
 
 
 # --- ۱. ارسال پیام متنی به ربات مدیریت (ادمین) ---
 def send_admin_message(text):
+    if not is_telegram_enabled():
+        return
     chat_id = getattr(settings, "TELEGRAM_ADMIN_CHAT_ID", "") or os.environ.get("TELEGRAM_ADMIN_CHAT_ID", "")
     if not chat_id:
         return
@@ -101,6 +109,9 @@ def send_admin_message(text):
 
 
 def notify_new_order(order):
+    if not is_telegram_enabled():
+        return
+
     items_lines = []
     for item in order.items.all():
         size_name = item.product_size.name if item.product_size else "-"
@@ -129,6 +140,8 @@ def notify_new_order(order):
 
 
 def notify_low_stock(size_obj):
+    if not is_telegram_enabled():
+        return
     text = (
         f"⚠️ <b>هشدار اتمام موجودی!</b>\n\n"
         f"👕 محصول: <b>{size_obj.product.name}</b>\n"
@@ -139,6 +152,8 @@ def notify_low_stock(size_obj):
 
 
 def notify_stock_request(size_obj, phone):
+    if not is_telegram_enabled():
+        return
     text = (
         f"🔔 <b>درخواست جدید «خبرم کن»</b>\n\n"
         f"👕 محصول: <b>{size_obj.product.name}</b>\n"
@@ -150,6 +165,8 @@ def notify_stock_request(size_obj, phone):
 
 # --- ۲. انتشار خودکار محصول در کانال تلگرام ---
 def post_product_to_channel(product):
+    if not is_telegram_enabled():
+        return
     channel_id = getattr(settings, "TELEGRAM_CHANNEL_ID", "") or os.environ.get("TELEGRAM_CHANNEL_ID", "")
     if not channel_id:
         return
@@ -217,11 +234,14 @@ def post_product_to_channel(product):
 
 def send_support_message_to_admin(chat_msg):
     """
-    پیام مشتری را به ربات مدیریت می‌فرستد و message_id تلگرام را روی ChatMessage ذخیره می‌کند
-    تا پاسخ‌های Reply شده در تلگرام به همین تیکت وصل شوند.
+    وقتی تلگرام فعال باشد پیام مشتری را به ربات مدیریت می‌فرستد و message_id را ذخیره می‌کند؛
+    وقتی غیرفعال باشد بدون تلاش شبکه سریع خارج می‌شود.
     """
+    if not is_telegram_enabled():
+        return
+
     chat_id = getattr(settings, "TELEGRAM_ADMIN_CHAT_ID", "") or os.environ.get("TELEGRAM_ADMIN_CHAT_ID", "")
-    if not _get_bot_token() or not chat_id or not _is_telegram_enabled():
+    if not _get_bot_token() or not chat_id:
         return
 
     session = chat_msg.session

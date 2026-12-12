@@ -6,7 +6,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 from django.utils import timezone
-from core.telegram_utils import send_support_message_to_admin
+from core.telegram_utils import is_telegram_enabled, send_support_message_to_admin
 from .models import ChatSession, ChatMessage
 
 
@@ -75,7 +75,11 @@ def send_message_view(request):
     )
     ChatSession.objects.filter(id=session.id).update(updated_at=timezone.now())
 
-    send_support_message_to_admin(msg)
+    if is_telegram_enabled():
+        try:
+            send_support_message_to_admin(msg)
+        except Exception as e:
+            print(f"Support Telegram skipped/failed: {e}")
 
     return JsonResponse({
         'ok': True,
@@ -150,6 +154,9 @@ def _extract_ticket_id_from_reply(reply_to):
 @csrf_exempt
 @require_POST
 def telegram_webhook(request):
+    if not is_telegram_enabled():
+        return JsonResponse({'ok': True, 'disabled': True})
+
     close_old_connections()
     try:
         update = json.loads(request.body.decode('utf-8'))
