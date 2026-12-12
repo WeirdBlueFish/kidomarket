@@ -73,7 +73,8 @@ def _get_admin_support_phone():
 
 def _send_admin_support_sms(session, msg):
     """
-    ارسال پیامک اطلاع‌رسانی پیام جدید پشتیبانی به ادمین با همان قالب تاییدشده سفارش (ORDERID / STATUS).
+    ارسال پیامک اطلاع‌رسانی پیام جدید پشتیبانی به ادمین با قالب تاییدشده (ORDERID / STATUS)
+    و رعایت سقف ۲۵ کاراکتر برای هر پارامتر.
     """
     admin_phone = _get_admin_support_phone()
     if not admin_phone:
@@ -86,23 +87,20 @@ def _send_admin_support_sms(session, msg):
     if cooldown > 0:
         cache.set(cache_key, 1, timeout=cooldown)
 
-    customer_label = (session.customer_name or "مهمان").strip()[:25]
-    snippet = re.sub(r"\s+", " ", (msg.text or "").strip())[:25]
-    status_badge = f"پشتیبانی | {customer_label}"
-    if snippet:
-        status_badge = f"{status_badge}: {snippet}"
+    order_code = f"تیکت-{session.id}"[:25]
+    status_label = "پیام جدید پشتیبانی"[:25]
 
     class _SupportAlertPayload:
-        def __init__(self, phone_val, ticket_id, status_text):
+        def __init__(self, phone_val, order_val, status_val):
             self.phone = phone_val
-            self.id = f"پشتیبانی#{ticket_id}"
+            self.id = order_val
             self.status = "support_message"
-            self._status_text = status_text[:60]
+            self._status_val = status_val
 
         def get_status_display(self):
-            return self._status_text
+            return self._status_val
 
-    payload_obj = _SupportAlertPayload(admin_phone, session.id, status_badge)
+    payload_obj = _SupportAlertPayload(admin_phone, order_code, status_label)
 
     def _worker():
         close_old_connections()
