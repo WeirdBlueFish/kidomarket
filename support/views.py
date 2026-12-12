@@ -71,6 +71,9 @@ def _get_admin_support_phone():
     return ""
 
 
+from accounts.sms import send_order_status_sms
+
+
 def _send_admin_support_sms(session, msg):
     admin_phone = _get_admin_support_phone()
     if not admin_phone:
@@ -84,14 +87,23 @@ def _send_admin_support_sms(session, msg):
         cache.set(cache_key, 1, timeout=cooldown)
 
     customer_label = (session.customer_name or "مهمان").strip()
-    phone_label = (session.phone or "-").strip()
-    snippet = re.sub(r"\s+", " ", (msg.text or "").strip())[:70]
-    sms_text = f"پشتیبانی کیدومارکت - تیکت #{session.id}\n{customer_label} ({phone_label}):\n{snippet}"
+
+    class _SupportAlertOrder:
+        def __init__(self, phone_val, ticket_id, sender_val):
+            self.phone = phone_val
+            self.id = f"تیکت#{ticket_id}"
+            self.status = "support_alert"
+            self._label = f"پیام جدید از {sender_val}"
+
+        def get_status_display(self):
+            return self._label
+
+    alert_obj = _SupportAlertOrder(admin_phone, session.id, customer_label)
 
     def _worker():
         close_old_connections()
         try:
-            send_admin_support_alert_sms(phone=admin_phone, message_text=sms_text)
+            send_order_status_sms(alert_obj)
         finally:
             close_old_connections()
 
